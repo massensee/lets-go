@@ -314,7 +314,14 @@ const okQ = (q) =>
     ? q.map((z) =>
         z.k === 'rest'
           ? { k: 'rest', id: z.id, first: !!z.first, s: cl(+z.s || 5, 1, 300) }
-          : { k: 'work', id: z.id, n: cl(+z.n | 0, 1, 600), kg: cl(+z.kg || 0, 0, 200), x: cl(+z.x | 0, 0, 8) },
+          : {
+              k: 'work',
+              id: z.id,
+              n: cl(+z.n | 0, 1, 600),
+              kg: cl(+z.kg || 0, 0, 200),
+              x: cl(+z.x | 0, 0, 8),
+              ph: z.ph === 'ech' || z.ph === 'calme' ? z.ph : undefined,
+            },
       )
     : 0;
 function fromHost(m) {

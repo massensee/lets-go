@@ -38,10 +38,14 @@ function home() {
     home();
     scrollTo(0, y);
   });
-  $('progs').innerHTML = PR.map((p, i) => row(p, i, 'p')).join('');
+  $('progs').innerHTML = [PR.length - 1, ...PR.keys()]
+    .slice(0, PR.length)
+    .map((i) => row(PR[i], i, 'p'))
+    .join('');
   $('mine').innerHTML =
     S.mine.map((p, i) => row(p, i, 'm')).join('') ||
     '<p class="dim">Choisis tes exercices, tes répétitions et tes charges : le coach suit ton programme.</p>';
+  rdvCarte();
   progress();
   settings();
   go('seances');
@@ -69,7 +73,7 @@ const lvl_ = (f) => (e) => {
 function detail(q, mi) {
   const p = at(q),
     s = $('edit');
-  s.innerHTML = `<h2>${esc(p.n)}</h2><p class="dim">${dur(p)} min, ${p.x} tour${p.x > 1 ? 's' : ''}, ${p.r} s de repos</p>${q.v ? `<div style="max-width:520px;margin-top:12px">${seg('dlv', LV, S.level)}</div>` : ''}<div class="list" style="margin-top:12px">${p.l.map(([id, n, kg]) => `<div class="row" style="grid-template-columns:84px 1fr"><span class="fig">${pic(id)}</span><span><b>${EX[id].n}</b><span class="dim">${amt(id, n, p.own)} ${EX[id].time ? 'secondes' : 'fois'}${kg ? ', ' + String(kg).replace('.', ',') + ' kg' : ''}</span></span></div>`).join('')}</div><div class="btns"><button class="go" id="dgo">Commencer</button><button class="alt" id="dback">Retour</button>${mi !== undefined ? `<button class="alt" id="ded">Modifier</button>${base() ? `<a id="dsh" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:inherit" href="https://wa.me/?text=${encodeURIComponent(`Je t'ai préparé une séance : « ${p.n} ». ${base()}#${enc(p)}`)}">Envoyer cette séance</a>` : ''}` : ''}</div>`;
+  s.innerHTML = `<h2>${esc(p.n)}</h2><p class="dim">${dur(p)} min, ${p.x} tour${p.x > 1 ? 's' : ''}, ${p.r} s de repos</p>${q.v ? `<div style="max-width:520px;margin-top:12px">${seg('dlv', LV, S.level)}</div>` : ''}${q.v && !q.fix && !G && S.dos[cle(q)] ? `<p id="dos">${S.dos[cle(q)] > 0 ? 'Un peu plus dur' : 'Un peu plus doux'} que d'habitude, d'après ton avis. <button id="dos0">Revenir à la normale</button></p>` : ''}<div class="list" style="margin-top:12px">${[...avant(p).map((l) => [...l, 0, 'ech']), ...p.l, ...apres(p).map((l) => [...l, 0, 'calme'])].map(([id, n, kg, ph]) => `<div class="row" style="grid-template-columns:84px 1fr"><span class="fig">${pic(id)}</span><span><b>${EX[id].n}</b><span class="dim">${ph ? PH[ph] + ', ' : ''}${amt(id, n, p.own)} ${EX[id].time ? 'secondes' : 'fois'}${kg ? ', ' + String(kg).replace('.', ',') + ' kg' : ''}</span></span></div>`).join('')}</div><div class="btns"><button class="go" id="dgo">Commencer</button><button class="alt" id="dback">Retour</button>${mi !== undefined ? `<button class="alt" id="ded">Modifier</button>${base() ? `<a id="dsh" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:inherit" href="https://wa.me/?text=${encodeURIComponent(`Je t'ai préparé une séance : « ${p.n} ». ${base()}#${enc(p)}`)}">Envoyer cette séance</a>` : ''}` : ''}</div>`;
   go('edit');
   if (!lvl_.y) scrollTo(0, $('edit').offsetTop - 70);
   if (q.v)
@@ -78,6 +82,12 @@ function detail(q, mi) {
       detail(q);
       lvl_.y = 0;
     });
+  if ($('dos0'))
+    $('dos0').onclick = () => {
+      delete S.dos[cle(q)];
+      save();
+      detail(q);
+    };
   $('dgo').onclick = () => start(p);
   $('dback').onclick = home;
   if ($('ded')) $('ded').onclick = () => editor(mi);
@@ -90,8 +100,12 @@ $('mine').onclick = (e) => {
   const b = e.target.closest('[data-m]');
   if (b) detail(S.mine[b.dataset.m], +b.dataset.m);
 };
-$('quick').onclick = () =>
-  start(S.hist.length ? PR[(PR.findIndex((p) => p.n === S.hist[0].n) + 1) % (PR.length - 1)] : PR[0]);
+$('quick').onclick = () => {
+  // la séance qui suit la dernière faite, sans l'express ni celle qui demande des haltères
+  const l = PR.filter((p) => p.id !== 'express' && p.id !== 'halteres'),
+    d = S.hist.find((h) => l.some((p) => p.n === h.n));
+  start(l[d ? (l.findIndex((p) => p.n === d.n) + 1) % l.length : 0]);
+};
 $('new').onclick = () => editor();
 /* composer */
 let D, DI;

@@ -828,6 +828,51 @@ const PR = [
       ],
     ],
   },
+  {
+    id: 'express',
+    n: 'Séance express',
+    d: 'Pas envie ? Juste ça, debout et sans tapis',
+    fig: 'marche',
+    fix: 1,
+    v: [
+      [
+        1,
+        20,
+        [
+          ['marche', 40],
+          ['squat', 8],
+          ['pas', 12],
+          ['fente', 6],
+          ['genoux', 12],
+          ['etire', 30],
+        ],
+      ],
+      [
+        1,
+        15,
+        [
+          ['marche', 45],
+          ['squat', 12],
+          ['pas', 16],
+          ['fente', 10],
+          ['genoux', 20],
+          ['etire', 30],
+        ],
+      ],
+      [
+        1,
+        12,
+        [
+          ['marche', 30],
+          ['squat', 14],
+          ['fente', 16],
+          ['genoux', 30],
+          ['pas', 16],
+          ['etire', 30],
+        ],
+      ],
+    ],
+  },
 ];
 const LV = ['Débutant', 'Intermédiaire', 'Expert'],
   TP = [
@@ -835,17 +880,60 @@ const LV = ['Débutant', 'Intermédiaire', 'Expert'],
     ['Normal', 1],
     ['Rapide', 0.82],
   ];
+/* dosage : l'avis donné en fin de séance (S.dos, de -2 à 2) décale les quantités d'un cran.
+ Jamais en salle : l'avis d'une personne ne change pas la séance des autres. */
+const CR = {
+    s: [10, 15, 20, 25, 30, 35, 40, 45, 55, 60],
+    f: [5, 6, 7, 8, 10, 12, 14, 16, 20, 25, 30],
+    alt: [6, 8, 10, 12, 14, 16, 20, 24, 30, 36, 40],
+  },
+  cle = (p) => p.id + S.level,
+  cran = (id, n, k) => {
+    if (!k) return n;
+    const e = EX[id],
+      l = e.time ? CR.s : e.alt ? CR.alt : CR.f;
+    let i = l.length - 1;
+    while (i > 0 && l[i] > n) i--;
+    return l[cl(i + k, 0, l.length - 1)];
+  };
 const at = (p) => {
     if (!p.v) return p;
-    const [x, r, l] = p.v[S.level] || p.v[0];
-    return { id: p.id, n: p.n, fig: p.fig, x, r, l, lv: LV[S.level] };
+    const [x, r, l] = p.v[S.level] || p.v[0],
+      k = G || p.fix ? 0 : cl(S.dos[cle(p)] | 0, -2, 2);
+    return {
+      id: p.id,
+      n: p.n,
+      fig: p.fig,
+      fix: p.fix,
+      x,
+      r: r + (k < 0 ? -10 * k : 0),
+      l: k ? l.map(([id, n]) => [id, cran(id, n, k)]) : l,
+      lv: LV[S.level],
+    };
   },
   amt = (id, n) => n;
-const dur = (q) => {
-  const p = at(q);
-  let s = 12;
-  p.l.forEach(
-    ([id, n]) => (s += p.x * ((EX[id].time ? amt(id, n, p.own) : amt(id, n, p.own) * EX[id].t * TP[S.tempo][1]) + p.r)),
+/* échauffement et retour au calme : ajoutés d'office, sauf si la séance en a déjà un */
+const avant = (p) => (!S.doux || p.l[0]?.[0] === 'marche' ? [] : [['marche', 30], ['pas', 8]]), // prettier-ignore
+  apres = (p) => (!S.doux || p.l[p.l.length - 1]?.[0] === 'etire' ? [] : [['etire', 40]]);
+// la suite complète : un repos, un exercice, un repos, un exercice…
+function plan(p) {
+  const o = [],
+    add = ([id, n, kg], s, x, ph) => {
+      o.push({ k: 'rest', s: o.length ? s : 12, first: !o.length, id });
+      o.push({ k: 'work', id, n: amt(id, n, p.own), kg: kg || 0, x, ...(ph && { ph }) });
+    };
+  avant(p).forEach((l) => add(l, 9, 0, 'ech'));
+  for (let x = 0; x < p.x; x++) p.l.forEach((l, i) => add(l, !x && !i ? 12 : p.r, x));
+  apres(p).forEach((l) => add(l, 12, 0, 'calme'));
+  return o;
+}
+const dur = (q) =>
+  Math.max(
+    1,
+    Math.round(
+      plan(at(q)).reduce(
+        (a, z) => a + (z.k === 'rest' ? z.s : z.n * (EX[z.id].time ? 1 : EX[z.id].t * TP[S.tempo][1])),
+        0,
+      ) / 60,
+    ),
   );
-  return Math.max(1, Math.round((s - p.r) / 60));
-};

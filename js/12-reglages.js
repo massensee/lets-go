@@ -116,7 +116,7 @@ function settings() {
       'stp',
       TP.map((l) => l[0]),
       S.tempo,
-    )}</div><div class="f"><span>Objectif par semaine</span>${seg('sgo', [1, 2, 3, 4, 5, 6], S.goal - 1)}</div>
+    )}</div><div class="f"><span>Objectif par semaine</span>${seg('sgo', [1, 2, 3, 4, 5, 6], S.goal - 1)}</div><div class="f"><span>Échauffement et retour au calme</span>${seg('sdo', ['Avec', 'Sans'], S.doux ? 0 : 1)}</div>
 <div class="f"><span>Décor et musique</span><button class="alt" id="ra">Choisir l'ambiance</button></div>
 <div class="f"><span id="vl">Voix du coach, touche pour écouter</span><div class="vox" role="group" aria-labelledby="vl">${Object.entries(
       VX,
@@ -147,6 +147,7 @@ function settings() {
   });
   on('slv', (i) => (S.level = i));
   on('stp', (i) => (S.tempo = i));
+  on('sdo', (i) => (S.doux = !i));
   on('sgo', (i) => (S.goal = i + 1));
   document.querySelector('.vox').onclick = (e) => {
     const k = e.target.dataset.vx;

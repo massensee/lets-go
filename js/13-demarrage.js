@@ -1,6 +1,14 @@
 home();
 installer();
 const joinH = () => {
+  const r = rdvLu(location.hash);
+  if (r) {
+    try {
+      history.replaceState(null, '', location.pathname);
+    } catch {}
+    if (!G && $('play').hidden) rdvEcran(r, 1);
+    return;
+  }
   const m = /^#r-([a-z0-9]{12})$/.exec(location.hash);
   if (m) {
     try {

@@ -33,13 +33,7 @@ function start(p, rx) {
   bank(vox());
   vids.forEach((v) => v.play().catch(() => {}));
   P = p;
-  Q = rx ? rx.q : [];
-  if (!rx)
-    for (let x = 0; x < p.x; x++)
-      p.l.forEach(([id, n, kg], i) => {
-        Q.push({ k: 'rest', s: Q.length ? p.r : 12, first: !Q.length, id });
-        Q.push({ k: 'work', id, n: amt(id, n, p.own), kg: kg || 0, x });
-      });
+  Q = rx ? rx.q : plan(p);
   $('bar').innerHTML = Q.filter((q) => q.k === 'work')
     .map(() => '<i></i>')
     .join('');
@@ -52,7 +46,7 @@ function start(p, rx) {
   run = true;
   $('pause').textContent = 'Pause';
   awake();
-  if (!enG()) p.l.forEach(([id]) => clip(id));
+  if (!enG()) new Set(Q.map((q) => q.id)).forEach((id) => clip(id));
   GR.sl?.forEach((q) => q.v.play().catch(() => {}));
   next();
   last = performance.now();
@@ -66,6 +60,7 @@ function start(p, rx) {
     }
   }
 }
+const PH = { ech: 'Échauffement', calme: 'Retour au calme' };
 const unit = (q) => (EX[q.id].time ? `${q.n} secondes` : `${q.n} fois`);
 function next(d = 1) {
   I += d;
@@ -80,7 +75,7 @@ function next(d = 1) {
   $('pn').textContent = e.n;
   $('pc').textContent = e.c;
   $('play').classList.toggle('rest', q.k === 'rest');
-  $('nx').textContent = q.k === 'rest' ? (q.first ? 'Premier mouvement' : 'Mouvement suivant') : 'À toi !';
+  $('nx').textContent = q.k === 'rest' ? (q.first ? 'Premier mouvement' : 'Mouvement suivant') : PH[q.ph] || 'À toi !';
   [...$('bar').children].forEach((b, i) => b.style.setProperty('--p', i < Math.floor(I / 2) ? '100%' : '0%'));
   const kg = w.kg ? `, ${String(w.kg).replace('.', ',')} kilos` : '';
   if (q.k === 'rest') {
@@ -119,7 +114,7 @@ function next(d = 1) {
     $('of').textContent =
       (e.time ? 'secondes' : `sur ${q.n}`) +
       (q.kg ? ` · ${String(q.kg).replace('.', ',')} kg` : '') +
-      (P.x > 1 ? ` · tour ${q.x + 1} sur ${P.x}` : '');
+      (P.x > 1 && !q.ph ? ` · tour ${q.x + 1} sur ${P.x}` : '');
     const [g, gi] = pk('go');
     show(g, g, [gi]);
     if (!e.time) el = -Math.max(0, Math.min(2.6, dur1([gi]) + 0.1 - (e.t * tmp) / 2));
@@ -229,6 +224,47 @@ const seg = (id, l, v) =>
   `<div class="seg" id="${id}">${l.map((n, i) => `<button data-i="${i}" aria-pressed="${i === v}">${n}</button>`).join('')}</div>`;
 const day = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/* l'avis de fin : la prochaine fois, un cran de plus ou de moins ; au bout des crans, on propose de changer de niveau */
+function avis(p) {
+  const c = cle(p),
+    d0 = cl(S.dos[c] | 0, -2, 2),
+    lv = S.level;
+  $('avis').onclick = (e) => {
+    const k = e.target.dataset.k;
+    if (k === undefined) return;
+    const v = cl(d0 + +k, -2, 2),
+      nv = lv + +k;
+    S.level = lv;
+    S.dos[c] = v;
+    save();
+    $('avis')
+      .querySelectorAll('[data-k]')
+      .forEach((b) => b.setAttribute('aria-pressed', b === e.target));
+    const bout = +k && Math.abs(v) === 2;
+    $('avr').textContent = !+k
+      ? 'Parfait, on garde comme ça.'
+      : bout && LV[nv]
+        ? `Le niveau ${LV[nv].toLowerCase()} te conviendrait mieux.`
+        : bout && v === d0
+          ? k > 0
+            ? "C'est déjà le maximum. Impressionnant !"
+            : "C'est déjà le plus doux. Va à ton rythme, chaque répétition compte."
+          : k > 0
+            ? 'Compris : un peu plus la prochaine fois.'
+            : 'Compris : un peu moins, et plus de repos la prochaine fois.';
+    if (bout && LV[nv]) {
+      const b = document.createElement('button');
+      b.textContent = `Passer au niveau ${LV[nv].toLowerCase()}`;
+      b.onclick = () => {
+        S.level = nv;
+        delete S.dos[c];
+        save();
+        $('avr').textContent = `C'est fait, tu es au niveau ${LV[nv].toLowerCase()}.`;
+      };
+      $('avr').append(b);
+    }
+  };
+}
 function finish() {
   if (G) G.on = 0;
   const p = P,
@@ -247,8 +283,9 @@ function finish() {
   talk(m + (w >= g ? ' Objectif de la semaine atteint !' : ''), [mi, ...(w >= g ? ['goal'] : [])]);
   const msg = `J'ai fini ma séance « ${p.n} » avec l'appli Let's go : ${t} min, ${reps} répétitions. À ton tour !${base() ? ' ' + base() : ''}`;
   $('end').innerHTML =
-    `<div><div class="fig">${pic('etire')}</div><h1>Bravo${nm() ? ' ' + esc(nm()) : ''} !</h1><p>${esc(m)}</p><p><b>${t} min</b>, <b>${reps} répétitions</b>, ${w >= g ? `objectif de la semaine atteint (${w} sur ${g})` : `${w} séance${w > 1 ? 's' : ''} sur ${g} cette semaine`}</p><div class="btns"><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Défier quelqu'un sur WhatsApp</a><button id="ok">Terminer</button></div></div>`;
+    `<div><div class="fig">${pic('etire')}</div><h1>Bravo${nm() ? ' ' + esc(nm()) : ''} !</h1><p>${esc(m)}</p><p><b>${t} min</b>, <b>${reps} répétitions</b>, ${w >= g ? `objectif de la semaine atteint (${w} sur ${g})` : `${w} séance${w > 1 ? 's' : ''} sur ${g} cette semaine`}</p>${p.id && !p.fix && !G ? '<div id="avis"><b>C\'était comment ?</b><div><button data-k="1" aria-pressed="false">Trop facile</button><button data-k="0" aria-pressed="false">Bien</button><button data-k="-1" aria-pressed="false">Trop dur</button></div><p id="avr" role="status"></p></div>' : ''}<div class="btns"><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Défier quelqu'un sur WhatsApp</a><button id="ok">Terminer</button></div></div>`;
   $('end').hidden = false;
+  if ($('avis')) avis(p);
   $('ok').onclick = () => {
     $('end').hidden = true;
     hush();
