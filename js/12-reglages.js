@@ -66,7 +66,7 @@ function installer() {
   b.hidden = !base() || pose || S.sansInst || !(dip || tel);
   if (b.hidden) return;
   const safari = ios && !/crios|fxios|edgios|gsa/i.test(navigator.userAgent);
-  b.innerHTML = `<img src="logo-192.png" alt="" width="52" height="52"><div><b>Installe Let's go sur ton téléphone</b>${dip ? '' : `<p>${ios ? (safari ? "Touche le bouton Partager, puis « Sur l'écran d'accueil »." : "Ouvre cette page dans Safari, touche Partager, puis « Sur l'écran d'accueil ».") : "Ouvre le menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil »."}</p>`}</div><div class="ib">${dip ? '<button class="go" id="ioui">Installer</button>' : ''}<button class="alt" id="inon">Plus tard</button></div>`;
+  b.innerHTML = `<img src="logo-192.png" alt="" width="52" height="52"><div><b>Installe Let's go sur ${tel ? 'ton téléphone' : 'cet ordinateur'}</b>${dip ? '' : `<p>${ios ? (safari ? "Touche le bouton Partager, puis « Sur l'écran d'accueil »." : "Ouvre cette page dans Safari, touche Partager, puis « Sur l'écran d'accueil ».") : "Ouvre le menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil »."}</p>`}</div><div class="ib">${dip ? '<button class="go" id="ioui">Installer</button>' : ''}<button class="alt" id="inon">Plus tard</button></div>`;
   if (dip)
     $('ioui').onclick = async () => {
       const d = dip;
