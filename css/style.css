@@ -1210,3 +1210,108 @@ main {
   flex: 1;
   min-height: 48px;
 }
+/* rendez-vous et avis de fin */
+#rdv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--soft);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-top: 18px;
+}
+#rdv > div {
+  flex: 1 1 220px;
+}
+#rdv p {
+  margin: 2px 0 0;
+  color: var(--dim);
+}
+#rdv button {
+  background: var(--ink);
+  color: var(--bg);
+  min-height: 48px;
+  padding: 0 18px;
+}
+.jours {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.jours button {
+  padding: 0;
+  min-height: 52px;
+  background: var(--soft);
+}
+.jours [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+#rsuite h3 {
+  margin: 28px 0 4px;
+}
+#rsuite a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--sun);
+  color: #3a1035;
+  font-weight: 600;
+  text-decoration: none;
+}
+#dos {
+  margin: 12px 0 0;
+}
+#dos button {
+  text-decoration: underline;
+  padding: 0 4px;
+  background: none;
+}
+#avis {
+  background: #ffe08a;
+  border-radius: 16px;
+  padding: 14px;
+  margin: 16px 0;
+}
+#avis > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+#end #avis > div button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: var(--ink);
+  padding: 0 4px;
+}
+#end #avis > div [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--sun);
+}
+#avr {
+  margin: 0;
+}
+#avr:not(:empty) {
+  margin: 12px 0 0;
+}
+#avr button {
+  display: block;
+  margin: 10px auto 0;
+}
+#rh {
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
