@@ -1188,6 +1188,10 @@ main {
   margin-bottom: 22px;
   max-width: 620px;
 }
+#instal .alt {
+  background: #ffeccb;
+  color: #3a1035;
+}
 #instal img {
   border-radius: 13px;
   display: block;
