@@ -1315,3 +1315,96 @@ main {
   color: inherit;
   font: inherit;
 }
+/* écran couché, à plusieurs avec les grandes caméras : vidéos à gauche, coach et compteur à droite */
+@media (min-aspect-ratio: 11/10) {
+  #play.duo:not(.grp) {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    column-gap: 16px;
+  }
+  .duo:not(.grp) #room {
+    grid-column: 1;
+    grid-row: 3/5;
+  }
+  .duo:not(.grp) #tiles[data-n='3'] {
+    grid-template-columns: 1fr 1fr;
+  }
+  .duo:not(.grp) #tiles[data-n='3'] .tile:first-child {
+    grid-row: auto;
+    grid-column: 1/-1;
+  }
+  .duo:not(.grp) #tiles[data-n='2'] {
+    grid-template-columns: 1fr;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .duo:not(.grp) #stage {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  #play.duo:not(.grp) #cnt {
+    grid-column: 2;
+    grid-row: 4;
+    justify-self: stretch;
+    align-self: end;
+    margin: 0;
+  }
+}
+/* téléphone couché : tout se serre pour laisser la place au mouvement */
+@media (min-aspect-ratio: 11/10) and (max-height: 500px) {
+  #play {
+    padding-top: 6px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  #play #n,
+  #play.rest #n {
+    font-size: 64px;
+  }
+  #ctl button {
+    min-height: 46px;
+  }
+  #ph button {
+    min-height: 40px;
+  }
+  #play.duo #n,
+  #play.rest.duo #n {
+    font-size: 40px;
+  }
+  #play.duo:not(.grp) #cnt {
+    padding: 4px 10px;
+  }
+  .duo #say {
+    font-size: 14px;
+    min-height: 0;
+    margin: 0;
+  }
+  .duo #rb button {
+    min-height: 38px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  #play.duo.grp {
+    grid-template-columns: 330px minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    column-gap: 16px;
+  }
+  .duo.grp #room {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+    width: 100%;
+  }
+  #play.duo.grp #cnt {
+    grid-column: 1;
+    grid-row: 4;
+    margin: 0;
+    width: 100%;
+  }
+  .duo.grp #ctl {
+    grid-column: 1;
+    grid-row: 5;
+  }
+  .duo.grp #stage {
+    grid-column: 2;
+    grid-row: 3/6;
+  }
+}
