@@ -1,0 +1,851 @@
+/* ---------- exercices : A = départ, B = fin du mouvement ----------
+ h hanche, s épaule, f pieds [proche, lointain], a mains, k/e genoux/coudes imposés ; t secondes par répétition ; hold = on tient */
+const st = {
+    h: [110, 112.8],
+    s: [112, 62],
+    f: [
+      [108, 196],
+      [116, 196],
+    ],
+    a: [
+      [110, 116],
+      [116, 116],
+    ],
+  },
+  fr = { front: 1 };
+const EX = {
+  marche: {
+    n: 'Marche sur place',
+    c: 'Dos droit, balance les bras.',
+    time: 1,
+    t: 1.3,
+    alt: 1,
+    A: st,
+    B: {
+      h: [110, 113],
+      s: [113, 61],
+      f: [
+        [132, 166],
+        [112, 196],
+      ],
+      a: [
+        [92, 108],
+        [142, 92],
+      ],
+    },
+  },
+  squat: {
+    n: 'Squats',
+    c: 'Assieds-toi sur une chaise invisible, talons au sol.',
+    t: 3.2,
+    A: st,
+    B: {
+      h: [84, 150],
+      s: [110, 105],
+      f: [
+        [108, 196],
+        [116, 196],
+      ],
+      a: [
+        [160, 96],
+        [164, 98],
+      ],
+    },
+  },
+  fente: {
+    n: 'Fentes arrière',
+    c: 'Un grand pas en arrière, puis change de jambe.',
+    t: 3.4,
+    alt: 1,
+    A: st,
+    B: {
+      h: [110, 144],
+      s: [112, 92],
+      f: [
+        [62, 191],
+        [142, 196],
+      ],
+      a: [
+        [128, 112],
+        [134, 112],
+      ],
+    },
+  },
+  genoux: {
+    n: 'Montées de genoux',
+    c: 'Monte le genou à hauteur de hanche, sans sauter.',
+    t: 1.8,
+    alt: 1,
+    A: st,
+    B: {
+      h: [110, 113],
+      s: [111, 61],
+      f: [
+        [142, 152],
+        [112, 196],
+      ],
+      a: [
+        [94, 104],
+        [146, 78],
+      ],
+    },
+  },
+  pas: {
+    n: "Pas de côté, bras en l'air",
+    c: 'Écarte un pied, lève les bras, reviens.',
+    t: 2.2,
+    alt: 1,
+    ...fr,
+    A: {
+      h: [120, 116],
+      s: [120, 64],
+      f: [
+        [112, 196],
+        [128, 196],
+      ],
+      a: [
+        [92, 114],
+        [148, 114],
+      ],
+    },
+    B: {
+      h: [114, 119],
+      s: [116, 67],
+      f: [
+        [78, 196],
+        [132, 196],
+      ],
+      a: [
+        [86, 26],
+        [146, 26],
+      ],
+    },
+  },
+  pont: {
+    n: 'Pont fessier',
+    c: 'Pousse dans les talons et serre les fessiers en haut.',
+    t: 3.2,
+    A: {
+      h: [122, 186],
+      s: [70, 183],
+      f: [
+        [162, 196],
+        [166, 196],
+      ],
+      a: [
+        [122, 193],
+        [124, 191],
+      ],
+    },
+    B: {
+      h: [119, 158],
+      s: [72, 180],
+      f: [
+        [162, 196],
+        [166, 196],
+      ],
+      a: [
+        [124, 193],
+        [126, 191],
+      ],
+    },
+  },
+  mur: {
+    n: 'Pompes contre le mur',
+    c: 'Corps bien droit, approche la poitrine du mur.',
+    t: 3,
+    wall: 186,
+    A: {
+      h: [108, 117],
+      s: [128, 69],
+      f: [
+        [90, 196],
+        [96, 196],
+      ],
+      a: [
+        [182, 72],
+        [182, 68],
+      ],
+    },
+    B: {
+      h: [120, 120],
+      s: [150, 78],
+      f: [
+        [90, 196],
+        [96, 196],
+      ],
+      a: [
+        [182, 74],
+        [182, 70],
+      ],
+    },
+  },
+  pompe: {
+    n: 'Pompes sur les genoux',
+    c: "Genoux au sol, ventre serré, coudes vers l'arrière.",
+    t: 3.2,
+    A: {
+      h: [104, 170],
+      s: [150, 146],
+      k: [
+        [70, 194],
+        [74, 194],
+      ],
+      f: [
+        [36, 180],
+        [40, 180],
+      ],
+      a: [
+        [156, 196],
+        [160, 196],
+      ],
+    },
+    B: {
+      h: [108, 184],
+      s: [158, 176],
+      k: [
+        [70, 194],
+        [74, 194],
+      ],
+      f: [
+        [36, 180],
+        [40, 180],
+      ],
+      a: [
+        [156, 196],
+        [160, 196],
+      ],
+    },
+  },
+  planche: {
+    n: 'Gainage',
+    c: 'Corps bien aligné, ventre serré, et tu respires.',
+    time: 1,
+    hold: 1,
+    t: 4,
+    A: {
+      h: [110, 168],
+      s: [161, 158],
+      f: [
+        [30, 190],
+        [34, 190],
+      ],
+      e: [
+        [162, 192],
+        [166, 192],
+      ],
+      a: [
+        [190, 193],
+        [194, 193],
+      ],
+    },
+    B: {
+      h: [110, 166],
+      s: [161, 156],
+      f: [
+        [30, 190],
+        [34, 190],
+      ],
+      e: [
+        [162, 192],
+        [166, 192],
+      ],
+      a: [
+        [190, 193],
+        [194, 193],
+      ],
+    },
+  },
+  chaise: {
+    n: 'La chaise',
+    c: 'Dos contre le mur, cuisses parallèles au sol.',
+    time: 1,
+    hold: 1,
+    t: 4,
+    wall: 74,
+    A: {
+      h: [92, 154],
+      s: [92, 102],
+      f: [
+        [134, 196],
+        [138, 196],
+      ],
+      a: [
+        [126, 148],
+        [130, 148],
+      ],
+    },
+    B: {
+      h: [92, 155],
+      s: [92, 101],
+      f: [
+        [134, 196],
+        [138, 196],
+      ],
+      a: [
+        [126, 149],
+        [130, 149],
+      ],
+    },
+  },
+  abdo: {
+    n: 'Relevés de buste',
+    c: 'Décolle les épaules, menton loin de la poitrine.',
+    t: 3,
+    A: {
+      h: [122, 189],
+      s: [70, 188],
+      f: [
+        [162, 196],
+        [166, 196],
+      ],
+      a: [
+        [108, 164],
+        [110, 164],
+      ],
+    },
+    B: {
+      h: [122, 189],
+      s: [80, 161],
+      f: [
+        [162, 196],
+        [166, 196],
+      ],
+      a: [
+        [134, 158],
+        [136, 158],
+      ],
+    },
+  },
+  chien: {
+    n: 'Équilibre à quatre pattes',
+    c: 'À quatre pattes, tends un bras et la jambe opposée.',
+    t: 3.6,
+    alt: 1,
+    A: {
+      h: [108, 152],
+      s: [158, 150],
+      k: [
+        [106, 194],
+        [110, 194],
+      ],
+      f: [
+        [66, 195],
+        [70, 195],
+      ],
+      a: [
+        [158, 196],
+        [162, 196],
+      ],
+    },
+    B: {
+      h: [108, 151],
+      s: [158, 149],
+      k: [
+        [106, 194],
+        [68, 147],
+      ],
+      f: [
+        [66, 195],
+        [27, 144],
+      ],
+      a: [
+        [212, 138],
+        [162, 196],
+      ],
+    },
+  },
+  curl: {
+    n: 'Biceps',
+    c: 'Coudes collés au corps, monte et redescends lentement.',
+    t: 3,
+    kg: 1,
+    A: {
+      ...st,
+      a: [
+        [116, 116],
+        [122, 116],
+      ],
+    },
+    B: {
+      ...st,
+      a: [
+        [136, 74],
+        [140, 76],
+      ],
+    },
+  },
+  epaule: {
+    n: 'Développé épaules',
+    c: 'Pousse au-dessus de la tête, sans cambrer.',
+    t: 3,
+    kg: 1,
+    ...fr,
+    A: {
+      h: [120, 116],
+      s: [120, 64],
+      f: [
+        [108, 196],
+        [132, 196],
+      ],
+      a: [
+        [86, 56],
+        [154, 56],
+      ],
+    },
+    B: {
+      h: [120, 116],
+      s: [120, 64],
+      f: [
+        [108, 196],
+        [132, 196],
+      ],
+      a: [
+        [98, 20],
+        [142, 20],
+      ],
+    },
+  },
+  tirage: {
+    n: 'Tirage dos',
+    c: 'Penche-toi, dos plat, tire les coudes vers le plafond.',
+    t: 3,
+    kg: 1,
+    A: {
+      h: [92, 122],
+      s: [136, 94],
+      f: [
+        [108, 196],
+        [114, 196],
+      ],
+      a: [
+        [138, 148],
+        [142, 148],
+      ],
+    },
+    B: {
+      h: [92, 122],
+      s: [136, 94],
+      f: [
+        [108, 196],
+        [114, 196],
+      ],
+      a: [
+        [118, 122],
+        [122, 122],
+      ],
+    },
+  },
+  etire: {
+    n: 'Étirement et respiration',
+    c: 'Grandis-toi, inspire en montant, souffle en descendant.',
+    time: 1,
+    t: 6,
+    ...fr,
+    A: {
+      h: [120, 116],
+      s: [120, 64],
+      f: [
+        [108, 196],
+        [132, 196],
+      ],
+      a: [
+        [90, 112],
+        [150, 112],
+      ],
+    },
+    B: {
+      h: [120, 114],
+      s: [120, 62],
+      f: [
+        [108, 196],
+        [132, 196],
+      ],
+      a: [
+        [108, 10],
+        [132, 10],
+      ],
+    },
+  },
+  velo: {
+    n: 'Vélo',
+    c: "Sur le dos, un genou vient vers toi, l'autre jambe s'allonge.",
+    t: 2.2,
+    alt: 1,
+    A: {
+      h: [122, 189],
+      s: [78, 168],
+      f: [
+        [178, 158],
+        [182, 158],
+      ],
+      a: [
+        [60, 152],
+        [62, 152],
+      ],
+    },
+    B: {
+      h: [122, 189],
+      s: [80, 163],
+      f: [
+        [146, 154],
+        [204, 176],
+      ],
+      a: [
+        [64, 146],
+        [66, 146],
+      ],
+    },
+  },
+  jambes: {
+    n: 'Relevés de jambes',
+    c: 'Dos plaqué au sol, monte et redescends lentement.',
+    t: 3.4,
+    A: {
+      h: [122, 189],
+      s: [70, 188],
+      f: [
+        [204, 182],
+        [206, 182],
+      ],
+      a: [
+        [122, 195],
+        [124, 194],
+      ],
+    },
+    B: {
+      h: [122, 189],
+      s: [70, 188],
+      f: [
+        [136, 108],
+        [138, 108],
+      ],
+      a: [
+        [122, 195],
+        [124, 194],
+      ],
+    },
+  },
+  grimpeur: {
+    n: 'Le grimpeur',
+    c: "En position de pompe, ramène un genou puis l'autre.",
+    t: 1.4,
+    alt: 1,
+    A: {
+      h: [106, 150],
+      s: [156, 143],
+      f: [
+        [32, 184],
+        [36, 184],
+      ],
+      a: [
+        [158, 196],
+        [162, 196],
+      ],
+    },
+    B: {
+      h: [107, 150],
+      s: [157, 143],
+      f: [
+        [110, 180],
+        [36, 184],
+      ],
+      a: [
+        [158, 196],
+        [162, 196],
+      ],
+    },
+  },
+  ciseaux: {
+    n: 'Les ciseaux',
+    c: 'Jambes tendues, elles montent et descendent en alternance.',
+    t: 1.6,
+    alt: 1,
+    A: {
+      h: [122, 189],
+      s: [70, 188],
+      f: [
+        [202, 170],
+        [203, 170],
+      ],
+      a: [
+        [122, 195],
+        [124, 194],
+      ],
+    },
+    B: {
+      h: [122, 189],
+      s: [70, 188],
+      f: [
+        [190, 144],
+        [205, 186],
+      ],
+      a: [
+        [122, 195],
+        [124, 194],
+      ],
+    },
+  },
+};
+const PR = [
+  {
+    id: 'douceur',
+    n: 'Réveil en douceur',
+    d: 'Pour reprendre, sans matériel',
+    fig: 'pas',
+    v: [
+      [
+        1,
+        30,
+        [
+          ['marche', 30],
+          ['squat', 6],
+          ['mur', 6],
+          ['pas', 8],
+          ['pont', 8],
+          ['etire', 30],
+        ],
+      ],
+      [
+        1,
+        20,
+        [
+          ['marche', 40],
+          ['squat', 8],
+          ['mur', 8],
+          ['pas', 12],
+          ['pont', 10],
+          ['etire', 30],
+        ],
+      ],
+      [
+        2,
+        20,
+        [
+          ['marche', 45],
+          ['squat', 12],
+          ['mur', 12],
+          ['pas', 16],
+          ['pont', 15],
+          ['etire', 30],
+        ],
+      ],
+    ],
+  },
+  {
+    id: 'corps',
+    n: 'Corps entier',
+    d: 'De la tête aux pieds, sans matériel',
+    fig: 'squat',
+    v: [
+      [
+        2,
+        40,
+        [
+          ['genoux', 12],
+          ['squat', 8],
+          ['mur', 8],
+          ['pont', 10],
+          ['planche', 10],
+        ],
+      ],
+      [
+        2,
+        25,
+        [
+          ['genoux', 20],
+          ['squat', 12],
+          ['pompe', 8],
+          ['fente', 10],
+          ['planche', 20],
+          ['pont', 12],
+        ],
+      ],
+      [
+        3,
+        20,
+        [
+          ['genoux', 30],
+          ['squat', 16],
+          ['pompe', 12],
+          ['fente', 16],
+          ['grimpeur', 20],
+          ['planche', 40],
+        ],
+      ],
+    ],
+  },
+  {
+    id: 'jambes',
+    n: 'Jambes et fessiers',
+    d: 'Sans matériel, un mur suffit',
+    fig: 'fente',
+    v: [
+      [
+        2,
+        40,
+        [
+          ['squat', 8],
+          ['pont', 10],
+          ['fente', 6],
+          ['chaise', 15],
+        ],
+      ],
+      [
+        2,
+        25,
+        [
+          ['squat', 12],
+          ['fente', 12],
+          ['pont', 15],
+          ['chaise', 25],
+        ],
+      ],
+      [
+        3,
+        20,
+        [
+          ['squat', 20],
+          ['fente', 20],
+          ['pont', 20],
+          ['genoux', 30],
+          ['chaise', 45],
+        ],
+      ],
+    ],
+  },
+  {
+    id: 'abdos',
+    n: 'Abdos',
+    d: "Un tapis et c'est tout",
+    fig: 'velo',
+    v: [
+      [
+        2,
+        30,
+        [
+          ['abdo', 8],
+          ['chien', 8],
+          ['planche', 15],
+          ['ciseaux', 10],
+        ],
+      ],
+      [
+        3,
+        25,
+        [
+          ['abdo', 12],
+          ['velo', 16],
+          ['jambes', 8],
+          ['planche', 25],
+          ['ciseaux', 20],
+        ],
+      ],
+      [
+        3,
+        15,
+        [
+          ['velo', 30],
+          ['jambes', 15],
+          ['grimpeur', 30],
+          ['abdo', 20],
+          ['ciseaux', 30],
+          ['planche', 45],
+        ],
+      ],
+    ],
+  },
+  {
+    id: 'ventre',
+    n: 'Dos et gainage',
+    d: 'Pour un dos solide, sur un tapis',
+    fig: 'chien',
+    v: [
+      [
+        2,
+        30,
+        [
+          ['chien', 8],
+          ['pont', 10],
+          ['planche', 10],
+        ],
+      ],
+      [
+        3,
+        20,
+        [
+          ['chien', 12],
+          ['planche', 20],
+          ['pont', 12],
+        ],
+      ],
+      [
+        3,
+        15,
+        [
+          ['chien', 20],
+          ['planche', 45],
+          ['pont', 20],
+          ['grimpeur', 20],
+        ],
+      ],
+    ],
+  },
+  {
+    id: 'halteres',
+    n: 'Haut du corps',
+    d: "Avec haltères ou bouteilles d'eau",
+    fig: 'curl',
+    v: [
+      [
+        2,
+        45,
+        [
+          ['epaule', 8],
+          ['tirage', 8],
+          ['curl', 8],
+        ],
+      ],
+      [
+        2,
+        35,
+        [
+          ['epaule', 10],
+          ['tirage', 12],
+          ['curl', 12],
+          ['pompe', 8],
+        ],
+      ],
+      [
+        3,
+        30,
+        [
+          ['epaule', 12],
+          ['tirage', 15],
+          ['curl', 15],
+          ['pompe', 12],
+        ],
+      ],
+    ],
+  },
+];
+const LV = ['Débutant', 'Intermédiaire', 'Expert'],
+  TP = [
+    ['Lent', 1.25],
+    ['Normal', 1],
+    ['Rapide', 0.82],
+  ];
+const at = (p) => {
+    if (!p.v) return p;
+    const [x, r, l] = p.v[S.level] || p.v[0];
+    return { id: p.id, n: p.n, fig: p.fig, x, r, l, lv: LV[S.level] };
+  },
+  amt = (id, n) => n;
+const dur = (q) => {
+  const p = at(q);
+  let s = 12;
+  p.l.forEach(
+    ([id, n]) => (s += p.x * ((EX[id].time ? amt(id, n, p.own) : amt(id, n, p.own) * EX[id].t * TP[S.tempo][1]) + p.r)),
+  );
+  return Math.max(1, Math.round((s - p.r) / 60));
+};
