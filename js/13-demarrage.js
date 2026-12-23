@@ -1,5 +1,10 @@
 home();
 installer();
+// appli installée : un téléphone reste debout, une tablette tourne librement
+if (Math.min(screen.width, screen.height) < 600)
+  try {
+    screen.orientation?.lock?.('portrait').catch(() => {});
+  } catch {}
 const joinH = () => {
   const r = rdvLu(location.hash);
   if (r) {
