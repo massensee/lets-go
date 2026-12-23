@@ -145,9 +145,9 @@ function man(e,t,flip,o={}){const c=CO[S.coach]||CO.lila,A=e.A,B=e.B,h=lerp(A.h,
 const wave=p=>(1-Math.cos(2*Math.PI*p))/2;
 
 /* ---------- voix : enregistrées (voix/*.mp3 + minutage), ou celle du téléphone ---------- */
-const VX={anna:'Anna, voix de femme',hugo:'Hugo, voix d\'homme',tel:'Voix de ton téléphone (dit ton prénom)',off:'Sans voix, juste les bips'},SPOT=['anna','hugo'];
-if(!VX[S.vox])S.vox=S.voice===false?'off':'';const vox=()=>S.vox||(S.coach==='sami'?'hugo':'anna');
-const BK={};let src=[],AC;function bank(v){if(SPOT.includes(v)&&!BK[v]){BK[v]={};BK[v].p=Promise.all([fetch(`voix/${v}.mp3?v=2`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ctx().decodeAudioData(b)),fetch(`voix/${v}.json?v=2`).then(r=>r.json())]).then(([b,i])=>{BK[v].b=b;BK[v].i=i}).catch(()=>{delete BK[v]})}return BK[v]?.p}
+const VX={lila:'Lila, voix de femme',sami:'Sami, voix d\'homme',tel:'Voix de ton téléphone (dit ton prénom)',off:'Sans voix, juste les bips'},SPOT=['lila','sami'];
+if(!VX[S.vox])S.vox=S.voice===false?'off':'';const vox=()=>S.vox||(S.coach==='sami'?'sami':'lila');
+const BK={};let src=[],AC;function bank(v){if(SPOT.includes(v)&&!BK[v]){BK[v]={};BK[v].p=Promise.all([fetch(`voix/${v}.mp3?v=4`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ctx().decodeAudioData(b)),fetch(`voix/${v}.json?v=4`).then(r=>r.json())]).then(([b,i])=>{BK[v].b=b;BK[v].i=i}).catch(()=>{delete BK[v]})}return BK[v]?.p}
 const ctx=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
 const sy=window.speechSynthesis;let VO=[];const sc=v=>(/natural|premium|enhanced|google/i.test(v.name)?4:0)+(/fr.FR/i.test(v.lang)?2:0);
 const fvoices=()=>{try{VO=(sy?.getVoices()||[]).filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a))}catch{VO=[]}};fvoices();if(sy)sy.onvoiceschanged=fvoices;
@@ -361,7 +361,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let HC,hv;async function hero(){const w=who();if(hero.w===w)return;hero.w=w;const u=await clip('squat',w);if(hero.w!==w)return;HC=HC||cutout();if(!u||!HC.ok){$('hero').innerHTML=man(EX.squat,1,0,{wide:80});return}
  if(!hv){hv=document.createElement('video');hv.muted=hv.loop=hv.playsInline=true;hv.setAttribute('playsinline','');hv.style.cssText='position:absolute;width:2px;height:2px;opacity:.01';$('hero').replaceChildren(HC.c,hv);const f=()=>{requestAnimationFrame(f);if($('play').hidden&&$('end').hidden&&scrollY<440)HC.draw(hv)};f()}hv.src=u;if(calm){hv.currentTime=1.4}else hv.play().catch(()=>{hv.currentTime=1.4})}
 hero();
-if(base()&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(async()=>{await navigator.serviceWorker.ready;if(navigator.connection?.saveData)return;setTimeout(async()=>{const w=who();for(const u of['lib/peerjs.min.js','lib/qrcode.js',`voix/${SPOT.includes(vox())?vox():'anna'}.mp3?v=2`,`voix/${SPOT.includes(vox())?vox():'anna'}.json?v=2`,...DK.map(k=>`deco/${k}.jpg`),...Object.keys(MU).map(k=>`musique/${k}.mp3`),...KS.flatMap(k=>[`coach/${w}/${k}.jpg`,`coach/${w}/${k}.mp4?v=3`])])try{await(await fetch(u)).arrayBuffer()}catch{}},4000)}).catch(()=>{});
+if(base()&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(async()=>{await navigator.serviceWorker.ready;if(navigator.connection?.saveData)return;setTimeout(async()=>{const w=who();for(const u of['lib/peerjs.min.js','lib/qrcode.js',`voix/${SPOT.includes(vox())?vox():'lila'}.mp3?v=4`,`voix/${SPOT.includes(vox())?vox():'lila'}.json?v=4`,...DK.map(k=>`deco/${k}.jpg`),...Object.keys(MU).map(k=>`musique/${k}.mp3`),...KS.flatMap(k=>[`coach/${w}/${k}.jpg`,`coach/${w}/${k}.mp4?v=3`])])try{await(await fetch(u)).arrayBuffer()}catch{}},4000)}).catch(()=>{});
 window.__t={EX,start,PR,vids,BK,get I(){return I},get ready(){return ready},get el(){return el},get run(){return run},get G(){return G}};
 }
 </script></body></html>
