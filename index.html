@@ -20,8 +20,17 @@
   <body>
     <div id="app">
       <header id="top">
+        <div id="ciel" aria-hidden="true"></div>
+        <canvas id="vie" aria-hidden="true"></canvas>
         <div class="w">
-          <div class="brand"><img src="logo-192.png" alt="" width="38" height="38" />Let's go</div>
+          <div class="brand">
+            <img src="logo-192.png" alt="" width="38" height="38" />Let's go
+            <button id="dsc" aria-label="Changer de décor">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 18l6-8 4 5 3-3 5 6zM17 7.5a1.5 1.5 0 1 0 0-.01" />
+              </svg>
+            </button>
+          </div>
           <div class="hero">
             <div>
               <h1 id="hi">Tu bouges, je compte.</h1>
@@ -30,7 +39,7 @@
                 <button class="go" id="quick">C'est parti</button><button id="duo">S'entraîner ensemble</button>
               </div>
             </div>
-            <div class="fig" id="hero"></div>
+            <div id="hero"><img id="heroi" alt="Les quatre coachs, bras en l'air" width="720" height="500" /></div>
           </div>
         </div>
       </header>
@@ -79,7 +88,7 @@
           <small id="pc"></small>
         </div>
         <span id="hb"
-          ><button id="pv">Ambiance</button><button id="quit">Quitter</button><button id="mal">J'ai mal</button></span
+          ><button id="pv">Ambiance</button><button id="quit">Quitter</button><button id="mal">J'ai mal</button><button id="fac" hidden>Plus facile</button></span
         >
       </div>
       <div id="stage"></div>
@@ -94,6 +103,10 @@
     </div>
     <div id="end" hidden></div>
     <div id="malx" class="feuille" hidden role="dialog" aria-modal="true" aria-label="J'ai mal"><div></div></div>
+    <div id="prep" class="feuille" hidden role="dialog" aria-modal="true" aria-label="Préparation"><div></div></div>
+    <div id="aide" class="feuille" hidden role="dialog" aria-modal="true" aria-label="Installer l'application">
+      <div></div>
+    </div>
     <div id="amb" class="feuille" hidden role="dialog" aria-modal="true" aria-label="Ambiance"><div></div></div>
     <script src="js/01-outils.js"></script>
     <script src="js/02-exercices.js"></script>
@@ -110,6 +123,7 @@
     <script src="js/11-salle.js"></script>
     <script src="js/11b-rendezvous.js"></script>
     <script src="js/12-reglages.js"></script>
+    <script src="js/12b-accueil.js"></script>
     <script src="js/13-demarrage.js"></script>
   </body>
 </html>

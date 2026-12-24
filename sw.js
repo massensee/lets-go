@@ -1,6 +1,6 @@
 // Réseau d'abord, copie locale si pas de connexion.
 // À chaque mise en ligne : augmenter ce numéro ET celui de VERSION dans js/01-outils.js (le même).
-const C = 'avectoi-19',
+const C = 'avectoi-20',
   F = [
     './',
     'css/style.css',
@@ -19,12 +19,31 @@ const C = 'avectoi-19',
     'js/11-salle.js',
     'js/11b-rendezvous.js',
     'js/12-reglages.js',
+    'js/12b-accueil.js',
     'js/13-demarrage.js',
     'manifest.json',
     'logo-192.png',
     'logo-512.png',
   ];
 const CODE = (u) => u.startsWith(self.registration.scope) && /(\/|\.html|\.js|\.css)$/.test(u.split(/[?#]/)[0]);
+// voix, musiques et décors ne changent pas sans changer de numéro : la copie du téléphone suffit, et elle survit aux mises à jour
+const M = 'letsgo-media',
+  MEDIA = (u) => u.startsWith(self.registration.scope) && /\/(voix|musique|deco)\/[^/]+$/.test(u.split(/[?#]/)[0]);
+async function media(q) {
+  const c = await caches.open(M),
+    h = await c.match(q);
+  if (h) return h;
+  const r = await fetch(q);
+  if (r.status === 200) {
+    const k = r.clone(),
+      p = new URL(q.url).pathname;
+    (async () => {
+      for (const o of await c.keys()) if (new URL(o.url).pathname === p) await c.delete(o);
+      await c.put(q, k);
+    })().catch(() => {});
+  }
+  return r;
+}
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then((c) => c.addAll(F.map((u) => new Request(u, { cache: 'reload' })))));
@@ -39,6 +58,8 @@ self.addEventListener('activate', (e) =>
 );
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  if (MEDIA(e.request.url) && !e.request.headers.has('range'))
+    return e.respondWith(media(e.request).catch(() => caches.match(e.request, { ignoreSearch: true })));
   e.respondWith(
     // page, style et code : toujours vérifiés auprès du site, pour ne jamais mélanger deux versions
     (CODE(e.request.url) ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request))
