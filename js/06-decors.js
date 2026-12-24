@@ -60,7 +60,7 @@ function ambiance() {
     !run || m === 'off'
       ? ''
       : m === 'auto' || (!(m in MU) && m !== 'perso')
-        ? Q[I].id === 'etire'
+        ? EX[Q[I].id].z
           ? 'zen'
           : ['energie', 'soleil', 'funk'][i % 3]
         : m,
@@ -203,6 +203,14 @@ const W = {
     "Récupère bien, tu l'as mérité.",
   ],
   time: ['Tiens bon, je suis là !', "Continue comme ça, c'est super !", 'Ne lâche rien, tu y es presque !'],
+  // étirements : on parle doucement
+  zen: ['Installe-toi doucement.', 'Prends ta position, sans forcer.'],
+  doux: [
+    'Souffle lentement, relâche les épaules.',
+    'Respire, et laisse le muscle se détendre.',
+    'Ça doit tirer un peu, jamais faire mal.',
+    'Reste là, tout doucement.',
+  ],
   end: [
     "Séance terminée ! Tu l'as fait, et c'est ça qui compte !",
     "C'est fini ! Quel beau travail, bravo !",

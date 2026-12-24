@@ -440,6 +440,7 @@ const EX = {
     n: 'Étirement et respiration',
     c: 'Grandis-toi, inspire en montant, souffle en descendant.',
     time: 1,
+    z: 1,
     t: 6,
     ...fr,
     A: {
@@ -586,6 +587,203 @@ const EX = {
       ],
     },
   },
+  /* étirements. z : retour au calme ; tenu : nombre de côtés, la position est gardée pendant toute la durée */
+  cuisse: {
+    n: 'Devant des cuisses',
+    c: "Attrape ton pied derrière toi, genoux côte à côte. Un mur peut t'aider.",
+    time: 1,
+    z: 1,
+    tenu: 2,
+    t: 20,
+    alt: 1,
+    A: st,
+    B: {
+      h: [111, 113],
+      s: [112, 61],
+      f: [
+        [84, 113],
+        [113, 196],
+      ],
+      a: [
+        [80, 113],
+        [150, 86],
+      ],
+    },
+  },
+  ischio: {
+    n: 'Arrière des jambes',
+    c: 'Un talon devant, jambe tendue. Recule les fesses, dos plat.',
+    time: 1,
+    z: 1,
+    tenu: 2,
+    t: 20,
+    alt: 1,
+    A: st,
+    B: {
+      h: [87, 121],
+      s: [126, 86],
+      f: [
+        [128, 194],
+        [95, 196],
+      ],
+      a: [
+        [114, 139],
+        [113, 140],
+      ],
+    },
+  },
+  hanche: {
+    n: 'Devant des hanches',
+    c: 'Un genou au sol, un pied devant. Avance doucement le bassin.',
+    time: 1,
+    z: 1,
+    tenu: 2,
+    t: 20,
+    alt: 1,
+    A: {
+      h: [96, 152],
+      s: [97, 100],
+      k: [
+        [96, 194],
+        [98, 194],
+      ],
+      f: [
+        [56, 195],
+        [58, 195],
+      ],
+      a: [
+        [98, 154],
+        [100, 154],
+      ],
+    },
+    B: {
+      h: [117, 160],
+      s: [115, 108],
+      k: [
+        [96, 194],
+        [146, 154],
+      ],
+      f: [
+        [56, 195],
+        [146, 192],
+      ],
+      a: [
+        [113, 149],
+        [137, 150],
+      ],
+    },
+  },
+  chat: {
+    n: 'Dos rond, dos creux',
+    c: 'À quatre pattes. Creuse le dos en inspirant, arrondis-le en soufflant.',
+    time: 1,
+    z: 1,
+    t: 6,
+    A: {
+      h: [108, 151],
+      s: [159, 153],
+      k: [
+        [106, 194],
+        [110, 194],
+      ],
+      f: [
+        [66, 195],
+        [70, 195],
+      ],
+      a: [
+        [158, 196],
+        [162, 196],
+      ],
+    },
+    B: {
+      h: [112, 150],
+      s: [155, 146],
+      k: [
+        [106, 194],
+        [110, 194],
+      ],
+      f: [
+        [66, 195],
+        [70, 195],
+      ],
+      a: [
+        [158, 196],
+        [162, 196],
+      ],
+    },
+  },
+  enfant: {
+    n: "Posture de l'enfant",
+    c: 'Fesses vers les talons, bras loin devant, front vers le sol.',
+    time: 1,
+    z: 1,
+    tenu: 1,
+    t: 40,
+    A: {
+      h: [108, 152],
+      s: [158, 152],
+      k: [
+        [106, 194],
+        [110, 194],
+      ],
+      f: [
+        [66, 195],
+        [70, 195],
+      ],
+      a: [
+        [166, 196],
+        [170, 196],
+      ],
+    },
+    B: {
+      h: [72, 175],
+      s: [122, 180],
+      k: [
+        [106, 194],
+        [110, 194],
+      ],
+      f: [
+        [66, 195],
+        [70, 195],
+      ],
+      a: [
+        [176, 196],
+        [180, 196],
+      ],
+    },
+  },
+  poitrine: {
+    n: 'Genoux vers la poitrine',
+    c: 'Sur le dos, ramène les genoux vers toi, mains derrière les cuisses ou sur les jambes.',
+    time: 1,
+    z: 1,
+    tenu: 1,
+    t: 40,
+    A: {
+      h: [122, 189],
+      s: [70, 188],
+      f: [
+        [162, 196],
+        [166, 196],
+      ],
+      a: [
+        [122, 195],
+        [124, 194],
+      ],
+    },
+    B: {
+      h: [122, 189],
+      s: [70, 188],
+      f: [
+        [134, 147],
+        [136, 147],
+      ],
+      a: [
+        [100, 159],
+        [102, 159],
+      ],
+    },
+  },
 };
 const PR = [
   {
@@ -603,7 +801,6 @@ const PR = [
           ['mur', 6],
           ['pas', 8],
           ['pont', 8],
-          ['etire', 30],
         ],
       ],
       [
@@ -615,7 +812,6 @@ const PR = [
           ['mur', 8],
           ['pas', 12],
           ['pont', 10],
-          ['etire', 30],
         ],
       ],
       [
@@ -627,7 +823,6 @@ const PR = [
           ['mur', 12],
           ['pas', 16],
           ['pont', 15],
-          ['etire', 30],
         ],
       ],
     ],
@@ -829,6 +1024,24 @@ const PR = [
     ],
   },
   {
+    id: 'souple',
+    n: 'Étirements',
+    d: 'Tout le corps en douceur, sur un tapis',
+    fig: 'enfant',
+    fix: 1,
+    v: [30, 40, 60].map((s, i) => [
+      1,
+      12,
+      [
+        ['marche', 40],
+        ...['ischio', 'cuisse', 'hanche', 'chat', 'enfant', 'poitrine'].map((k) => [
+          k,
+          i > 1 && EX[k].tenu !== 2 ? 40 : s,
+        ]),
+      ],
+    ]),
+  },
+  {
     id: 'express',
     n: 'Séance express',
     d: 'Pas envie ? Juste ça, debout et sans tapis',
@@ -896,10 +1109,11 @@ const CR = {
     while (i > 0 && l[i] > n) i--;
     return l[cl(i + k, 0, l.length - 1)];
   };
-const at = (p) => {
+const at = (p) => menager(at0(p)),
+  at0 = (p) => {
     if (!p.v) return p;
     const [x, r, l] = p.v[S.level] || p.v[0],
-      k = G || p.fix ? 0 : cl(S.dos[cle(p)] | 0, -2, 2);
+      k = G || p.fix ? 0 : cl((S.dos[cle(p)] | 0) + (p.k | 0), -2, 2);
     return {
       id: p.id,
       n: p.n,
@@ -909,22 +1123,61 @@ const at = (p) => {
       r: r + (k < 0 ? -10 * k : 0),
       l: k ? l.map(([id, n]) => [id, cran(id, n, k)]) : l,
       lv: LV[S.level],
+      cal: p.cal,
+      pgm: p.pgm,
     };
   },
   amt = (id, n) => n;
-/* échauffement et retour au calme : ajoutés d'office, sauf si la séance en a déjà un */
-const avant = (p) => (!S.doux || p.l[0]?.[0] === 'marche' ? [] : [['marche', 30], ['pas', 8]]), // prettier-ignore
-  apres = (p) => (!S.doux || p.l[p.l.length - 1]?.[0] === 'etire' ? [] : [['etire', 40]]);
+/* échauffement et retour au calme : ajoutés d'office, sauf si la séance en a déjà un.
+ Les étirements dépendent de ce qui vient de travailler. */
+// debout d'abord, au sol ensuite
+const OZ = ['etire', 'cuisse', 'ischio', 'hanche', 'chat', 'enfant', 'poitrine'],
+  CAL = {
+    douceur: [
+      ['chat', 30],
+      ['poitrine', 30],
+    ],
+    corps: [
+      ['ischio', 40],
+      ['chat', 30],
+      ['enfant', 30],
+    ],
+    jambes: [
+      ['cuisse', 40],
+      ['ischio', 40],
+      ['hanche', 40],
+    ],
+    abdos: [
+      ['hanche', 40],
+      ['chat', 30],
+      ['enfant', 30],
+    ],
+    ventre: [
+      ['chat', 30],
+      ['enfant', 30],
+      ['poitrine', 30],
+    ],
+    halteres: [
+      ['etire', 30],
+      ['chat', 30],
+      ['enfant', 30],
+    ],
+  },
+  avant = (p) => (!S.doux || p.l[0]?.[0] === 'marche' ? [] : [['marche', 30], ['pas', 8]]), // prettier-ignore
+  apres = (p) =>
+    !S.doux || EX[p.l[p.l.length - 1]?.[0]]?.z
+      ? []
+      : [...menL(CAL[p.cal || p.id] || CAL.corps)].sort((a, b) => OZ.indexOf(a[0]) - OZ.indexOf(b[0]));
 // la suite complète : un repos, un exercice, un repos, un exercice…
 function plan(p) {
   const o = [],
     add = ([id, n, kg], s, x, ph) => {
-      o.push({ k: 'rest', s: o.length ? s : 12, first: !o.length, id });
+      o.push({ k: 'rest', s: o.length ? s : p.pgm === undefined ? 12 : 17, first: !o.length, id });
       o.push({ k: 'work', id, n: amt(id, n, p.own), kg: kg || 0, x, ...(ph && { ph }) });
     };
   avant(p).forEach((l) => add(l, 9, 0, 'ech'));
   for (let x = 0; x < p.x; x++) p.l.forEach((l, i) => add(l, !x && !i ? 12 : p.r, x));
-  apres(p).forEach((l) => add(l, 12, 0, 'calme'));
+  apres(p).forEach((l, i) => add(l, i ? 12 : 16, 0, 'calme'));
   return o;
 }
 const dur = (q) =>

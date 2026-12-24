@@ -84,8 +84,8 @@ if (base() && 'serviceWorker' in navigator)
         for (const u of [
           'lib/peerjs.min.js',
           'lib/qrcode.js',
-          `voix/${SPOT.includes(vox()) ? vox() : 'lila'}.mp3?v=6`,
-          `voix/${SPOT.includes(vox()) ? vox() : 'lila'}.json?v=6`,
+          `voix/${SPOT.includes(vox()) ? vox() : 'lila'}.mp3?v=7`,
+          `voix/${SPOT.includes(vox()) ? vox() : 'lila'}.json?v=7`,
           ...DK.map((k) => `deco/${k}.jpg`),
           ...Object.keys(MU).map((k) => `musique/${k}.mp3`),
           ...KS.flatMap((k) => [`coach/${w}/${k}.jpg?v=5`, `coach/${w}/${k}.mp4?v=5`]),
@@ -126,6 +126,9 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) nouveau();
 });
 window.__t = {
+  get Q() {
+    return Q;
+  },
   EX,
   start,
   PR,

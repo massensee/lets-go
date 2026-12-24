@@ -10,13 +10,13 @@ function bank(v) {
   if (SPOT.includes(v) && !BK[v]) {
     BK[v] = {};
     BK[v].p = Promise.all([
-      fetch(`voix/${v}.mp3?v=6`)
+      fetch(`voix/${v}.mp3?v=7`)
         .then((r) => {
           if (!r.ok) throw 0;
           return r.arrayBuffer();
         })
         .then((b) => ctx().decodeAudioData(b)),
-      fetch(`voix/${v}.json?v=6`).then((r) => r.json()),
+      fetch(`voix/${v}.json?v=7`).then((r) => r.json()),
     ])
       .then(([b, i]) => {
         BK[v].b = b;

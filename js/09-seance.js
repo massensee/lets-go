@@ -40,6 +40,7 @@ function start(p, rx) {
   $('play').hidden = false;
   document.body.style.overflow = 'hidden';
   reps = 0;
+  malN = 0;
   act = 0;
   tot = 0;
   I = -1;
@@ -61,7 +62,12 @@ function start(p, rx) {
   }
 }
 const PH = { ech: 'Échauffement', calme: 'Retour au calme' };
-const unit = (q) => (EX[q.id].time ? `${q.n} secondes` : `${q.n} fois`);
+const unit = (q) =>
+  EX[q.id].tenu === 2
+    ? `${Math.round(q.n / 2)} secondes de chaque côté`
+    : EX[q.id].time
+      ? `${q.n} secondes`
+      : `${q.n} fois`;
 function next(d = 1) {
   I += d;
   if (enG() && Q[I + 2]) gens().forEach((q, i) => clip(`${Q[I + 2].id}_${PL[i][0]}`, 'groupe/' + q.a));
@@ -74,6 +80,7 @@ function next(d = 1) {
     w = q.k === 'rest' ? Q[I + 1] : q;
   $('pn').textContent = e.n;
   $('pc').textContent = e.c;
+  $('mal').hidden = !!G;
   $('play').classList.toggle('rest', q.k === 'rest');
   $('nx').textContent = q.k === 'rest' ? (q.first ? 'Premier mouvement' : 'Mouvement suivant') : PH[q.ph] || 'À toi !';
   [...$('bar').children].forEach((b, i) => b.style.setProperty('--p', i < Math.floor(I / 2) ? '100%' : '0%'));
@@ -82,19 +89,31 @@ function next(d = 1) {
     $('of').textContent =
       (q.first ? 'Prépare-toi : ' : 'Repos, puis ') + unit(w) + (w.kg ? ` à ${String(w.kg).replace('.', ',')} kg` : '');
     $('n').textContent = Math.ceil(q.s);
-    if (q.first) {
+    if (q.swap) {
+      const t = 'On change, avec un mouvement plus doux.';
+      show(t, `${t} ${e.n}, ${unit(w)}. ${e.c}`, ['swap', 'x_' + q.id, ...amtI(w), 'c_' + q.id], 'c');
+    } else if (q.first) {
       const go = () => {
         if (I === 0 && el < 3)
           show(
-            'Installe-toi, je suis là.',
+            P.pgm === undefined ? 'Installe-toi, je suis là.' : PGM[(P.pgm / 3) | 0].t,
             `Salut${nm() ? ' ' + nm() : ''} ! On commence par : ${e.n}, ${unit(w)}${kg}. ${e.c}`,
-            ['b_' + q.id, ...amtI(w), 'c_' + q.id],
+            [...(P.pgm === undefined ? [] : ['pg' + ((P.pgm / 3) | 0)]), 'b_' + q.id, ...amtI(w), 'c_' + q.id],
             'c',
           );
       };
       $('say').textContent = 'Installe-toi, je suis là.';
       const p = bank(vox());
       p ? p.then(go) : go();
+    } else if (e.z) {
+      // étirement : on dit aussi la consigne, on ne voit pas toujours l'écran depuis le tapis
+      const t = w.ph === 'calme' && Q[I - 1].ph !== 'calme' ? "Le plus dur est fait. Maintenant, on s'étire." : '';
+      show(t || e.c, `${t} ${e.n}, ${unit(w)}. ${e.c}`, [
+        ...(t ? ['calme'] : []),
+        'x_' + q.id,
+        ...amtI(w),
+        'c_' + q.id,
+      ]);
     } else {
       const [b, bi] = pk('done'),
         [r, ri] = pk('rest');
@@ -115,7 +134,7 @@ function next(d = 1) {
       (e.time ? 'secondes' : `sur ${q.n}`) +
       (q.kg ? ` · ${String(q.kg).replace('.', ',')} kg` : '') +
       (P.x > 1 && !q.ph ? ` · tour ${q.x + 1} sur ${P.x}` : '');
-    const [g, gi] = pk('go');
+    const [g, gi] = pk(e.z ? 'zen' : 'go');
     show(g, g, [gi]);
     if (!e.time) el = -Math.max(0, Math.min(2.6, dur1([gi]) + 0.1 - (e.t * tmp) / 2));
   }
@@ -147,7 +166,7 @@ function tick(now) {
     return;
   }
   act += dt;
-  const T = e.t * (e.time ? 1 : tmp);
+  const T = e.tenu ? q.n / e.tenu : e.t * (e.time ? 1 : tmp);
   ph = Math.max(0, el / T);
   draw(q.id, ph, T);
   const b = $('bar').children[(I - 1) / 2];
@@ -157,7 +176,13 @@ function tick(now) {
     b.style.setProperty('--p', cl((el / q.n) * 100, 0, 100) + '%');
     if ($('n').textContent != c) {
       $('n').textContent = c;
-      if (c === Math.round(q.n / 2) && q.n >= 15) {
+      if (e.z && c > 3) {
+        if (e.tenu === 2 && c === Math.round(q.n / 2)) show('On change de côté, doucement.', undefined, ['cote']);
+        else if (c === Math.round(q.n * 0.75) || c === Math.round(q.n * 0.3)) {
+          const [m, i] = pk('doux', c - 4);
+          if (m) show(m, undefined, [i]);
+        }
+      } else if (c === Math.round(q.n / 2) && q.n >= 15) {
         const [m, i] = pk('time');
         show(`Encore ${c} secondes. ${m}`, undefined, ['e' + c, i]);
       } else if (c === 10 && q.n > 24) show('Plus que dix secondes !', undefined, ['dix']);
@@ -279,11 +304,12 @@ function finish() {
   save();
   const w = weekN(),
     g = S.goal,
-    [m, mi] = pk('end');
-  talk(m + (w >= g ? ' Objectif de la semaine atteint !' : ''), [mi, ...(w >= g ? ['goal'] : [])]);
+    [m, mi] = pk('end'),
+    pg = pgmFait(p);
+  talk(m + (w >= g ? ' Objectif de la semaine atteint !' : ''), [mi, ...(pg ? [pg.v] : w >= g ? ['goal'] : [])]);
   const msg = `J'ai fini ma séance « ${p.n} » avec l'appli Let's go : ${t} min, ${reps} répétitions. À ton tour !${base() ? ' ' + base() : ''}`;
   $('end').innerHTML =
-    `<div><div class="fig">${pic('etire')}</div><h1>Bravo${nm() ? ' ' + esc(nm()) : ''} !</h1><p>${esc(m)}</p><p><b>${t} min</b>, <b>${reps} répétitions</b>, ${w >= g ? `objectif de la semaine atteint (${w} sur ${g})` : `${w} séance${w > 1 ? 's' : ''} sur ${g} cette semaine`}</p>${p.id && !p.fix && !G ? '<div id="avis"><b>C\'était comment ?</b><div><button data-k="1" aria-pressed="false">Trop facile</button><button data-k="0" aria-pressed="false">Bien</button><button data-k="-1" aria-pressed="false">Trop dur</button></div><p id="avr" role="status"></p></div>' : ''}<div class="btns"><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Défier quelqu'un sur WhatsApp</a><button id="ok">Terminer</button></div></div>`;
+    `<div><div class="fig">${pic('etire')}</div><h1>Bravo${nm() ? ' ' + esc(nm()) : ''} !</h1><p>${esc(m)}</p><p><b>${t} min</b>, <b>${reps} répétitions</b>, ${w >= g ? `objectif de la semaine atteint (${w} sur ${g})` : `${w} séance${w > 1 ? 's' : ''} sur ${g} cette semaine`}</p>${pg ? `<p id="pgf">${pg.t}</p>` : ''}${p.id && !p.fix && !G ? '<div id="avis"><b>C\'était comment ?</b><div><button data-k="1" aria-pressed="false">Trop facile</button><button data-k="0" aria-pressed="false">Bien</button><button data-k="-1" aria-pressed="false">Trop dur</button></div><p id="avr" role="status"></p></div>' : ''}<div class="btns"><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Défier quelqu'un sur WhatsApp</a><button id="ok">Terminer</button></div></div>`;
   $('end').hidden = false;
   if ($('avis')) avis(p);
   $('ok').onclick = () => {

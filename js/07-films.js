@@ -1,5 +1,5 @@
 /* ---------- films des coachs (calculés d'avance), dessin simple en secours ---------- */
-const who = () => (S.coach === 'sami' ? 'sami' : 'lila'),
+const who = () => (Object.hasOwn(CO, S.coach) ? S.coach : 'lila'),
   pic = (id) => `<img src="coach/${who()}/${id}.jpg?v=5" alt="" width="240" height="216" loading="lazy">`;
 const CL = {};
 function clip(id, w = who()) {

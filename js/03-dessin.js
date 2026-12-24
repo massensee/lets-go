@@ -20,6 +20,26 @@ const CO = {
     hair: '#2b1712',
     shoe: '#fff',
   },
+  ines: {
+    n: 'Inès',
+    skin: '#eab89a',
+    sk2: '#cf9474',
+    top: '#7d4fd1',
+    leg: '#23252f',
+    lg2: '#15161d',
+    hair: '#e0a04c',
+    shoe: '#fff',
+  },
+  maya: {
+    n: 'Maya',
+    skin: '#a06a48',
+    sk2: '#855336',
+    top: '#f1ebe0',
+    leg: '#1f5a45',
+    lg2: '#154031',
+    hair: '#150a05',
+    shoe: '#fff',
+  },
 };
 const jt = (a, b, l, s) => {
   let dx = b[0] - a[0],

@@ -112,7 +112,11 @@ function settings() {
   $('reglages').innerHTML =
     `<h2>Réglages</h2>${base() && !alone ? `<div class="f"><span>Installer sur ce téléphone</span>${dip ? '<button class="go" id="inst">Installer l\'application</button>' : `<p class="dim">${ios ? "Dans Safari : bouton Partager, puis « Sur l'écran d'accueil »." : "Menu ⋮ du navigateur, puis « Installer l'application » ou « Ajouter à l'écran d'accueil »."}</p>`}</div>` : ''}
 <div class="f"><label for="nm">Ton prénom</label><input type="text" id="nm" maxlength="20" autocomplete="given-name" value="${esc(S.name)}"></div>
-<div class="f"><span>Ton coach</span>${seg('sco', ['Lila', 'Sami'], S.coach === 'sami' ? 1 : 0)}</div><div class="f"><span>Ton niveau</span>${seg('slv', LV, S.level)}</div><div class="f"><span>Rythme du comptage</span>${seg(
+<div class="f"><span>Ton coach</span>${seg(
+      'sco',
+      Object.values(CO).map((c) => c.n),
+      Object.keys(CO).indexOf(who()),
+    )}</div><div class="f"><span>Ton niveau</span>${seg('slv', LV, S.level)}</div><div class="f"><span>Rythme du comptage</span>${seg(
       'stp',
       TP.map((l) => l[0]),
       S.tempo,
@@ -142,7 +146,7 @@ function settings() {
       }
     });
   on('sco', (i) => {
-    S.coach = i ? 'sami' : 'lila';
+    S.coach = Object.keys(CO)[i];
     hero();
   });
   on('slv', (i) => (S.level = i));
