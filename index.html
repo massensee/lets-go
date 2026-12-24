@@ -44,12 +44,14 @@
         <section id="seances">
           <div id="maj" role="status" hidden></div>
           <div id="instal" hidden></div>
-          <div id="rdv"></div>
+          <div id="pgm" class="carte"></div>
+          <div id="rdv" class="carte"></div>
           <h2>Choisis ta séance</h2>
           <div class="f" style="margin-bottom: 6px">
             <span>Ton niveau</span>
             <div id="lvh"></div>
           </div>
+          <div id="menh"></div>
           <div class="list" id="progs"></div>
           <h2>Mes séances à moi</h2>
           <div class="list" id="mine"></div>
@@ -76,7 +78,9 @@
           <h2 id="pn"></h2>
           <small id="pc"></small>
         </div>
-        <span id="hb"><button id="pv">Ambiance</button><button id="quit">Quitter</button></span>
+        <span id="hb"
+          ><button id="pv">Ambiance</button><button id="quit">Quitter</button><button id="mal">J'ai mal</button></span
+        >
       </div>
       <div id="stage"></div>
       <div id="cnt">
@@ -89,7 +93,8 @@
       </div>
     </div>
     <div id="end" hidden></div>
-    <div id="amb" hidden role="dialog" aria-modal="true" aria-label="Ambiance"><div></div></div>
+    <div id="malx" class="feuille" hidden role="dialog" aria-modal="true" aria-label="J'ai mal"><div></div></div>
+    <div id="amb" class="feuille" hidden role="dialog" aria-modal="true" aria-label="Ambiance"><div></div></div>
     <script src="js/01-outils.js"></script>
     <script src="js/02-exercices.js"></script>
     <script src="js/03-dessin.js"></script>
@@ -99,7 +104,9 @@
     <script src="js/07-films.js"></script>
     <script src="js/08-groupe.js"></script>
     <script src="js/09-seance.js"></script>
+    <script src="js/09b-menager.js"></script>
     <script src="js/10-ecrans.js"></script>
+    <script src="js/10b-programme.js"></script>
     <script src="js/11-salle.js"></script>
     <script src="js/11b-rendezvous.js"></script>
     <script src="js/12-reglages.js"></script>

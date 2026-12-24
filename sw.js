@@ -1,6 +1,6 @@
 // Réseau d'abord, copie locale si pas de connexion.
 // À chaque mise en ligne : augmenter ce numéro ET celui de VERSION dans js/01-outils.js (le même).
-const C = 'avectoi-17',
+const C = 'avectoi-18',
   F = [
     './',
     'css/style.css',
@@ -13,7 +13,9 @@ const C = 'avectoi-17',
     'js/07-films.js',
     'js/08-groupe.js',
     'js/09-seance.js',
+    'js/09b-menager.js',
     'js/10-ecrans.js',
+    'js/10b-programme.js',
     'js/11-salle.js',
     'js/11b-rendezvous.js',
     'js/12-reglages.js',
