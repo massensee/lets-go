@@ -1081,7 +1081,7 @@ main {
   max-width: none;
   margin-left: -8%;
 }
-#amb {
+.feuille {
   position: fixed;
   inset: 0;
   z-index: 12;
@@ -1090,7 +1090,7 @@ main {
   align-items: end;
   justify-items: center;
 }
-#amb > div {
+.feuille > div {
   background: var(--bg);
   color: var(--ink);
   width: 100%;
@@ -1100,10 +1100,10 @@ main {
   border-radius: 22px 22px 0 0;
   padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
 }
-#amb h2 {
+.feuille h2 {
   margin: 0 0 4px;
 }
-#amb h3 {
+.feuille h3 {
   margin: 18px 0 8px;
 }
 #amb .vox {
@@ -1148,10 +1148,10 @@ main {
   opacity: 0.55;
 }
 @media (min-width: 800px) {
-  #amb {
+  .feuille {
     align-items: center;
   }
-  #amb > div {
+  .feuille > div {
     border-radius: 22px;
   }
 }
@@ -1211,7 +1211,7 @@ main {
   min-height: 48px;
 }
 /* rendez-vous et avis de fin */
-#rdv {
+.carte {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 16px;
@@ -1222,14 +1222,14 @@ main {
   padding: 14px 16px;
   margin-top: 18px;
 }
-#rdv > div {
+.carte > div {
   flex: 1 1 220px;
 }
-#rdv p {
+.carte p {
   margin: 2px 0 0;
   color: var(--dim);
 }
-#rdv button {
+.carte button {
   background: var(--ink);
   color: var(--bg);
   min-height: 48px;
@@ -1407,4 +1407,60 @@ main {
     grid-column: 2;
     grid-row: 3/6;
   }
+}
+
+/* programme, douleur */
+#pgm:not([data-n]) {
+  background: var(--sun);
+  color: #3a1035;
+}
+#pgm:not([data-n]) p {
+  color: inherit;
+}
+#pgm:not([data-n]) button {
+  background: #3a1035;
+  color: #fff;
+}
+.carte .second {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  padding: 0 4px;
+}
+.carte .act {
+  flex: 0 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+#menh:not(:empty) {
+  margin: 10px 0 0;
+}
+#menh button {
+  text-decoration: underline;
+  padding: 0 4px;
+  background: none;
+}
+.sem {
+  display: grid;
+  gap: 8px;
+}
+.sem .row[aria-current='true'] {
+  outline: 3px solid var(--sun);
+}
+.sem .row.fait {
+  opacity: 0.6;
+}
+#hb button {
+  white-space: nowrap;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #play:not(.duo) #hb {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 190px;
+  }
+}
+#malx .btns {
+  margin-top: 16px;
 }
