@@ -128,15 +128,16 @@ function next(d = 1) {
       );
     }
   } else {
-    beep(880, 0.25, 0.22);
+    beep(e.z ? 520 : 880, 0.25, e.z ? 0.06 : 0.22);
     $('n').textContent = e.time ? q.n : 0;
     $('of').textContent =
       (e.time ? 'secondes' : `sur ${q.n}`) +
       (q.kg ? ` · ${String(q.kg).replace('.', ',')} kg` : '') +
       (P.x > 1 && !q.ph ? ` · tour ${q.x + 1} sur ${P.x}` : '');
-    const [g, gi] = pk(e.z ? 'zen' : 'go');
-    show(g, g, [gi]);
-    if (!e.time) el = -Math.max(0, Math.min(2.6, dur1([gi]) + 0.1 - (e.t * tmp) / 2));
+    // étirement : la position est déjà prise, on laisse respirer
+    const [g, gi] = e.z ? ['Tiens la position et respire.'] : pk('go');
+    show(g, g, gi ? [gi] : []);
+    if (!e.time) el = -Math.max(0, Math.min(2.6, dur1(gi ? [gi] : []) + 0.1 - (e.t * tmp) / 2));
   }
   film(q.id);
   ambiance();
@@ -156,10 +157,16 @@ function tick(now) {
     const l = q.s - el,
       c = Math.max(0, Math.ceil(l));
     if ($('n').textContent != c) $('n').textContent = c;
+    // « prends ta position » se dit juste avant le décompte, jamais une fois l'étirement commencé
+    if (EX[q.id].z && !said.z && l <= 6.2) {
+      said.z = 1;
+      const [m, i] = pk('zen');
+      show(m, m, [i]);
+    }
     if (c <= 3 && c > 0 && !said[c] && q.s > 4) {
       said[c] = 1;
-      beep(520);
-      show(String(c), String(c), ['n' + c], 'n');
+      beep(520, 0.09, EX[q.id].z ? 0.05 : 0.16);
+      show(String(c), String(c), [(EX[q.id].z ? 'd' : 'n') + c], 'n');
     }
     draw(q.id, el / e.t, e.t);
     if (l <= 0) next();
@@ -187,8 +194,8 @@ function tick(now) {
         show(`Encore ${c} secondes. ${m}`, undefined, ['e' + c, i]);
       } else if (c === 10 && q.n > 24) show('Plus que dix secondes !', undefined, ['dix']);
       else if (c <= 3 && c > 0) {
-        beep(520);
-        show(String(c), String(c), ['n' + c], 'n');
+        beep(520, 0.09, EX[q.id].z ? 0.05 : 0.16);
+        show(String(c), String(c), [(EX[q.id].z ? 'd' : 'n') + c], 'n');
       }
     }
     if (l <= 0) next();

@@ -191,7 +191,8 @@ function malZone(m) {
     if (!run) pause(true);
     return next();
   }
-  if (Q[i].k === 'rest' && Q[i + 1].id !== id) Object.assign(Q[i], { swap: 1, first: false, s: Math.max(14, Q[i].s) });
+  if (Q[i].k === 'rest' && Q[i + 1].id !== id)
+    Object.assign(Q[i], { swap: 1, first: false, s: Math.max(EX[Q[i].id].z ? 21 : 14, Q[i].s) });
   I = i - 1;
   if (!run) pause(true);
   next();

@@ -154,6 +154,8 @@ const num = (n) => (n === Math.floor(n) ? ['n' + n] : ['n' + Math.floor(n)]),
   amtI = (q) => {
     const u = EX[q.id].time,
       a = 'a' + q.n + (u ? 's' : 'f');
+    // étirements : les durées aussi sont dites calmement
+    if (EX[q.id].z && BK[vox()]?.i?.['z' + a]) return ['z' + a];
     return BK[vox()]?.i?.[a] ? [a] : ['n' + q.n, u ? 'sec' : 'fois'];
   };
 function beep(f = 660, d = 0.09, g = 0.16) {

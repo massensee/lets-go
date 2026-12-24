@@ -84,8 +84,8 @@ if (base() && 'serviceWorker' in navigator)
         for (const u of [
           'lib/peerjs.min.js',
           'lib/qrcode.js',
-          `voix/${SPOT.includes(vox()) ? vox() : 'lila'}.mp3?v=7`,
-          `voix/${SPOT.includes(vox()) ? vox() : 'lila'}.json?v=7`,
+          `voix/${SPOT.includes(vox()) ? vox() : 'lila'}.mp3?v=8`,
+          `voix/${SPOT.includes(vox()) ? vox() : 'lila'}.json?v=8`,
           ...DK.map((k) => `deco/${k}.jpg`),
           ...Object.keys(MU).map((k) => `musique/${k}.mp3`),
           ...KS.flatMap((k) => [`coach/${w}/${k}.jpg?v=5`, `coach/${w}/${k}.mp4?v=5`]),

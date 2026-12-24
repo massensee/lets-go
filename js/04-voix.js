@@ -10,13 +10,13 @@ function bank(v) {
   if (SPOT.includes(v) && !BK[v]) {
     BK[v] = {};
     BK[v].p = Promise.all([
-      fetch(`voix/${v}.mp3?v=7`)
+      fetch(`voix/${v}.mp3?v=8`)
         .then((r) => {
           if (!r.ok) throw 0;
           return r.arrayBuffer();
         })
         .then((b) => ctx().decodeAudioData(b)),
-      fetch(`voix/${v}.json?v=7`).then((r) => r.json()),
+      fetch(`voix/${v}.json?v=8`).then((r) => r.json()),
     ])
       .then(([b, i]) => {
         BK[v].b = b;
@@ -39,7 +39,7 @@ function hush() {
   src = [];
   busy = 0;
 }
-const gapI = (i) => (/^n\d/.test(i) ? 0.06 : 0.16),
+const gapI = (i) => (/^[nd]\d/.test(i) ? 0.06 : 0.16),
   dur1 = (ids) => {
     const k = BK[vox()];
     return k?.i ? ids.reduce((a, i) => a + (k.i[i] ? k.i[i][1] + gapI(i) : 0), 0) : 0;

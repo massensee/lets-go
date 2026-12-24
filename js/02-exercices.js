@@ -1172,12 +1172,14 @@ const OZ = ['etire', 'cuisse', 'ischio', 'hanche', 'chat', 'enfant', 'poitrine']
 function plan(p) {
   const o = [],
     add = ([id, n, kg], s, x, ph) => {
-      o.push({ k: 'rest', s: o.length ? s : p.pgm === undefined ? 12 : 17, first: !o.length, id });
+      // étirement : le temps d'écouter la consigne puis de s'installer avant le décompte
+      const r = o.length ? s : p.pgm === undefined ? 12 : 17;
+      o.push({ k: 'rest', s: EX[id].z ? Math.max(r, 18) : r, first: !o.length, id });
       o.push({ k: 'work', id, n: amt(id, n, p.own), kg: kg || 0, x, ...(ph && { ph }) });
     };
   avant(p).forEach((l) => add(l, 9, 0, 'ech'));
   for (let x = 0; x < p.x; x++) p.l.forEach((l, i) => add(l, !x && !i ? 12 : p.r, x));
-  apres(p).forEach((l, i) => add(l, i ? 12 : 16, 0, 'calme'));
+  apres(p).forEach((l, i) => add(l, i ? 18 : 21, 0, 'calme'));
   return o;
 }
 const dur = (q) =>
