@@ -17,10 +17,10 @@ function clip(id, w = who()) {
       }))
   );
 }
-function cutout() {
+function cutout(W = 480, H = 432) {
   const c = document.createElement('canvas');
-  c.width = 480;
-  c.height = 432;
+  c.width = W;
+  c.height = H;
   const g = c.getContext('webgl', {
     alpha: true,
     premultipliedAlpha: true,

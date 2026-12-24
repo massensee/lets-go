@@ -38,62 +38,50 @@ addEventListener('hashchange', joinH);
     } catch {}
   }
 }
-/* coach vivant à l'accueil */
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let HC, hv;
-async function hero() {
-  const w = who();
-  if (hero.w === w) return;
-  hero.w = w;
-  const u = await clip('squat', w);
-  if (hero.w !== w) return;
-  HC = HC || cutout();
-  if (!u || !HC.ok) {
-    $('hero').innerHTML = man(EX.squat, 1, 0, { wide: 80 });
-    return;
-  }
-  if (!hv) {
-    hv = document.createElement('video');
-    hv.muted = hv.loop = hv.playsInline = true;
-    hv.setAttribute('playsinline', '');
-    hv.style.cssText = 'position:absolute;width:2px;height:2px;opacity:.01';
-    $('hero').replaceChildren(HC.c, hv);
-    const f = () => {
-      requestAnimationFrame(f);
-      if ($('play').hidden && $('end').hidden && scrollY < 440) HC.draw(hv);
-    };
-    f();
-  }
-  hv.src = u;
-  if (calm) {
-    hv.currentTime = 1.4;
-  } else
-    hv.play().catch(() => {
-      hv.currentTime = 1.4;
-    });
-}
+// dès l'accueil, dans l'ordre où la séance en a besoin : la voix et la première musique, puis le reste pour jouer hors ligne
+const essentiel = () => {
+  const v = vox(),
+    m = piste('marche', 0);
+  return Promise.allSettled([v !== 'off' && !BK[v] && oct(voixU(v)), m in MU && !mb[m] && oct(musU(m))]);
+};
+const eco = navigator.connection?.saveData;
+const pret = eco ? Promise.resolve() : new Promise((r) => setTimeout(r, 800)).then(essentiel);
+decorAccueil();
 hero();
+requestAnimationFrame(boucle);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (S.deco === 'auto') decorAccueil();
+  hv?.play().catch(() => {});
+});
 if (base() && 'serviceWorker' in navigator)
   navigator.serviceWorker
     .register('sw.js')
     .then(async () => {
       await navigator.serviceWorker.ready;
-      if (navigator.connection?.saveData) return;
+      if (eco) return;
+      await pret;
       setTimeout(async () => {
-        const w = who();
+        const w = who(),
+          v = SPOT.includes(vox()) ? vox() : 'lila';
         for (const u of [
+          voixU(v),
+          `voix/${v}.json?v=9`,
+          `coach/equipe_${w}.webp?v=${HV}`,
+          `coach/equipe_${w}.mp4?v=${HV}`,
+          ...KS.flatMap((k) => [`coach/${w}/${k}.jpg?v=5`, `coach/${w}/${k}.mp4?v=5`]),
+          ...Object.keys(MU).map(musU),
+          ...DK.map((k) => `deco/${k}.jpg`),
           'lib/peerjs.min.js',
           'lib/qrcode.js',
-          `voix/${SPOT.includes(vox()) ? vox() : 'lila'}.mp3?v=8`,
-          `voix/${SPOT.includes(vox()) ? vox() : 'lila'}.json?v=8`,
-          ...DK.map((k) => `deco/${k}.jpg`),
-          ...Object.keys(MU).map((k) => `musique/${k}.mp3`),
-          ...KS.flatMap((k) => [`coach/${w}/${k}.jpg?v=5`, `coach/${w}/${k}.mp4?v=5`]),
-        ])
+        ]) {
+          // la séance passe avant
+          while (!$('prep').hidden || !$('play').hidden) await new Promise((r) => setTimeout(r, 1500));
           try {
             await (await fetch(u)).arrayBuffer();
           } catch {}
-      }, 4000);
+        }
+      }, 1500);
     })
     .catch(() => {});
 /* mise à jour : prévenir quand une version plus récente est en ligne, jamais pendant une séance ou dans une salle */

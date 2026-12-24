@@ -47,7 +47,7 @@ function start(p, rx) {
   run = true;
   $('pause').textContent = 'Pause';
   awake();
-  if (!enG()) new Set(Q.map((q) => q.id)).forEach((id) => clip(id));
+  suite(Q);
   GR.sl?.forEach((q) => q.v.play().catch(() => {}));
   next();
   last = performance.now();
@@ -68,6 +68,81 @@ const unit = (q) =>
     : EX[q.id].time
       ? `${q.n} secondes`
       : `${q.n} fois`;
+// la consigne normale, ou la version plus facile si la personne l'a choisie (retenu pour ce mouvement)
+function consigne(id) {
+  const e = EX[id],
+    f = e.f && S.fac[id];
+  $('pc').textContent = f ? e.f : e.c;
+  $('fac').hidden = !e.f;
+  $('fac').textContent = f ? 'Normal' : 'Plus facile';
+  $('fac').setAttribute('aria-pressed', !!f);
+}
+// phrase plus facile pas encore enregistrée : on dit la consigne normale
+const dit = (id) => [(EX[id].f && S.fac[id] && dur1(['f_' + id]) ? 'f_' : 'c_') + id];
+$('fac').onclick = () => {
+  const id = Q[I]?.id;
+  if (!id) return;
+  S.fac[id] = S.fac[id] ? 0 : 1;
+  save();
+  consigne(id);
+  // au repos, le coach dit la consigne choisie ; pendant l'effort, il continue de compter
+  if (Q[I].k === 'rest' && Q[I].s - el > dur1(dit(id)) + 3.5) talk('', dit(id));
+};
+/* préparer la séance : la voix, la première musique et le premier film doivent être là avant de commencer.
+ Sinon, sur une connexion lente, la musique arrivait à la fin du premier mouvement. */
+let att = 0;
+async function lance(p) {
+  if (G) return start(p);
+  const n = ++att;
+  try {
+    ctx().resume();
+  } catch {}
+  const id = plan(at(p))[0].id,
+    m = piste(id, 0),
+    L = [vox() !== 'off' && bank(vox()), m in MU && mbuf(m), clip(id)].filter(Boolean);
+  let fait = 0;
+  L.forEach((x) =>
+    Promise.resolve(x).finally(() => {
+      fait++;
+      const b = $('prep').querySelector('progress');
+      if (b) b.value = fait;
+    }),
+  );
+  const tout = Promise.allSettled(L).then(() => 1);
+  const go = () => {
+    if (n !== att) return;
+    att++;
+    $('prep').hidden = true;
+    start(p);
+  };
+  if (await Promise.race([tout, new Promise((r) => setTimeout(r, 250))])) return go();
+  if (n !== att) return;
+  $('prep').firstElementChild.innerHTML =
+    `<h2>Je prépare ta séance…</h2><p>La voix, la musique et les mouvements arrivent. C'est long seulement la première fois.</p><progress max="${L.length}" value="${fait}"></progress><div class="btns"><button class="alt" id="prgo">Commencer sans attendre</button><button class="alt" id="prno">Annuler</button></div>`;
+  $('prep').hidden = false;
+  $('prgo').onclick = go;
+  $('prno').onclick = () => {
+    att++;
+    $('prep').hidden = true;
+  };
+  tout.then(go);
+}
+// les films et musiques suivants, dans l'ordre de la séance et deux à la fois
+function suite(l) {
+  const w = l.filter((q) => q.k === 'work'),
+    T = [
+      ...(enG() ? [] : [...new Set(w.map((q) => q.id))].map((id) => () => clip(id))),
+      ...[...new Set(w.map((q, k) => piste(q.id, Math.floor(k / 3))))].filter((m) => m in MU).map((m) => () => mbuf(m)),
+    ],
+    un = async () => {
+      while (T.length)
+        try {
+          await T.shift()();
+        } catch {}
+    };
+  un();
+  un();
+}
 function next(d = 1) {
   I += d;
   if (enG() && Q[I + 2]) gens().forEach((q, i) => clip(`${Q[I + 2].id}_${PL[i][0]}`, 'groupe/' + q.a));
@@ -79,7 +154,7 @@ function next(d = 1) {
     e = EX[q.id],
     w = q.k === 'rest' ? Q[I + 1] : q;
   $('pn').textContent = e.n;
-  $('pc').textContent = e.c;
+  consigne(q.id);
   $('mal').hidden = !!G;
   $('play').classList.toggle('rest', q.k === 'rest');
   $('nx').textContent = q.k === 'rest' ? (q.first ? 'Premier mouvement' : 'Mouvement suivant') : PH[q.ph] || 'À toi !';
@@ -91,14 +166,14 @@ function next(d = 1) {
     $('n').textContent = Math.ceil(q.s);
     if (q.swap) {
       const t = 'On change, avec un mouvement plus doux.';
-      show(t, `${t} ${e.n}, ${unit(w)}. ${e.c}`, ['swap', 'x_' + q.id, ...amtI(w), 'c_' + q.id], 'c');
+      show(t, `${t} ${e.n}, ${unit(w)}. ${e.c}`, ['swap', 'x_' + q.id, ...amtI(w), ...dit(q.id)], 'c');
     } else if (q.first) {
       const go = () => {
         if (I === 0 && el < 3)
           show(
             P.pgm === undefined ? 'Installe-toi, je suis là.' : PGM[(P.pgm / 3) | 0].t,
             `Salut${nm() ? ' ' + nm() : ''} ! On commence par : ${e.n}, ${unit(w)}${kg}. ${e.c}`,
-            [...(P.pgm === undefined ? [] : ['pg' + ((P.pgm / 3) | 0)]), 'b_' + q.id, ...amtI(w), 'c_' + q.id],
+            [...(P.pgm === undefined ? [] : ['pg' + ((P.pgm / 3) | 0)]), 'b_' + q.id, ...amtI(w), ...dit(q.id)],
             'c',
           );
       };
@@ -112,7 +187,7 @@ function next(d = 1) {
         ...(t ? ['calme'] : []),
         'x_' + q.id,
         ...amtI(w),
-        'c_' + q.id,
+        ...dit(q.id),
       ]);
     } else {
       const [b, bi] = pk('done'),
@@ -126,6 +201,8 @@ function next(d = 1) {
             ? [bi, 'x_' + q.id, ...amtI(w)]
             : [bi, 'x_' + q.id],
       );
+      // version plus facile choisie : on la rappelle s'il reste du temps
+      if (EX[q.id].f && S.fac[q.id] && busy + dur1(dit(q.id)) < AC.currentTime + q.s - 3.5) talk('', dit(q.id));
     }
   } else {
     beep(e.z ? 520 : 880, 0.25, e.z ? 0.06 : 0.22);
@@ -135,7 +212,7 @@ function next(d = 1) {
       (q.kg ? ` · ${String(q.kg).replace('.', ',')} kg` : '') +
       (P.x > 1 && !q.ph ? ` · tour ${q.x + 1} sur ${P.x}` : '');
     // étirement : la position est déjà prise, on laisse respirer
-    const [g, gi] = e.z ? ['Tiens la position et respire.'] : pk('go');
+    const [g, gi] = e.z ? [e.tenu ? 'Tiens la position et respire.' : 'Bouge lentement et respire.'] : pk('go');
     show(g, g, gi ? [gi] : []);
     if (!e.time) el = -Math.max(0, Math.min(2.6, dur1(gi ? [gi] : []) + 0.1 - (e.t * tmp) / 2));
   }
@@ -316,15 +393,17 @@ function finish() {
   talk(m + (w >= g ? ' Objectif de la semaine atteint !' : ''), [mi, ...(pg ? [pg.v] : w >= g ? ['goal'] : [])]);
   const msg = `J'ai fini ma séance « ${p.n} » avec l'appli Let's go : ${t} min, ${reps} répétitions. À ton tour !${base() ? ' ' + base() : ''}`;
   $('end').innerHTML =
-    `<div><div class="fig">${pic('etire')}</div><h1>Bravo${nm() ? ' ' + esc(nm()) : ''} !</h1><p>${esc(m)}</p><p><b>${t} min</b>, <b>${reps} répétitions</b>, ${w >= g ? `objectif de la semaine atteint (${w} sur ${g})` : `${w} séance${w > 1 ? 's' : ''} sur ${g} cette semaine`}</p>${pg ? `<p id="pgf">${pg.t}</p>` : ''}${p.id && !p.fix && !G ? '<div id="avis"><b>C\'était comment ?</b><div><button data-k="1" aria-pressed="false">Trop facile</button><button data-k="0" aria-pressed="false">Bien</button><button data-k="-1" aria-pressed="false">Trop dur</button></div><p id="avr" role="status"></p></div>' : ''}<div class="btns"><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Défier quelqu'un sur WhatsApp</a><button id="ok">Terminer</button></div></div>`;
+    `<div><div class="fig"></div><h1>Bravo${nm() ? ' ' + esc(nm()) : ''} !</h1><p>${esc(m)}</p><p><b>${t} min</b>, <b>${reps} répétitions</b>, ${w >= g ? `objectif de la semaine atteint (${w} sur ${g})` : `${w} séance${w > 1 ? 's' : ''} sur ${g} cette semaine`}</p>${pg ? `<p id="pgf">${pg.t}</p>` : ''}${p.id && !p.fix && !G ? '<div id="avis"><b>C\'était comment ?</b><div><button data-k="1" aria-pressed="false">Trop facile</button><button data-k="0" aria-pressed="false">Bien</button><button data-k="-1" aria-pressed="false">Trop dur</button></div><p id="avr" role="status"></p></div>' : ''}<div class="btns"><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Défier quelqu'un sur WhatsApp</a><button id="ok">Terminer</button></div></div>`;
   $('end').hidden = false;
+  fete();
   if ($('avis')) avis(p);
   $('ok').onclick = () => {
     $('end').hidden = true;
+    finFete();
     hush();
     G ? lobby() : home();
   };
-  $('ok').focus();
+  $('ok').focus({ preventScroll: true });
 }
 // en salle, une invitée demande à l'hôte, qui agit pour tout le monde
 const CT = {

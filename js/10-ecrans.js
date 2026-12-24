@@ -102,7 +102,7 @@ function detail(q, mi) {
       save();
       detail(q);
     };
-  $('dgo').onclick = () => start(p);
+  $('dgo').onclick = () => lance(p);
   $('dback').onclick = home;
   if ($('ded')) $('ded').onclick = () => editor(mi);
 }
@@ -117,10 +117,10 @@ $('mine').onclick = (e) => {
 $('quick').onclick = () => {
   // la séance du jour du programme ; sinon celle qui suit la dernière faite, sans l'express, les étirements ni les haltères
   const j = pgmJour();
-  if (j?.auj) return start(pgmSeance());
+  if (j?.auj) return lance(pgmSeance());
   const l = PR.filter((p) => !p.fix && p.id !== 'halteres'),
     d = S.hist.find((h) => l.some((p) => p.n === h.n));
-  start(l[d ? (l.findIndex((p) => p.n === d.n) + 1) % l.length : 0]);
+  lance(l[d ? (l.findIndex((p) => p.n === d.n) + 1) % l.length : 0]);
 };
 $('new').onclick = () => editor();
 /* composer */

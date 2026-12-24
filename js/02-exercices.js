@@ -37,6 +37,7 @@ const EX = {
   squat: {
     n: 'Squats',
     c: 'Assieds-toi sur une chaise invisible, talons au sol.',
+    f: 'Assieds-toi vraiment sur une chaise solide, puis relève-toi.',
     t: 3.2,
     A: st,
     B: {
@@ -55,6 +56,7 @@ const EX = {
   fente: {
     n: 'Fentes arrière',
     c: 'Un grand pas en arrière, puis change de jambe.',
+    f: "Tiens le dossier d'une chaise solide, et fais un petit pas en arrière.",
     t: 3.4,
     alt: 1,
     A: st,
@@ -74,6 +76,7 @@ const EX = {
   genoux: {
     n: 'Montées de genoux',
     c: 'Monte le genou à hauteur de hanche, sans sauter.',
+    f: 'Une main sur un mur ou un dossier de chaise, et monte le genou moins haut.',
     t: 1.8,
     alt: 1,
     A: st,
@@ -93,6 +96,7 @@ const EX = {
   pas: {
     n: "Pas de côté, bras en l'air",
     c: 'Écarte un pied, lève les bras, reviens.',
+    f: "Garde les bras à hauteur d'épaules et fais de petits pas.",
     t: 2.2,
     alt: 1,
     ...fr,
@@ -124,6 +128,7 @@ const EX = {
   pont: {
     n: 'Pont fessier',
     c: 'Pousse dans les talons et serre les fessiers en haut.',
+    f: 'Monte moins haut, et pose les fesses entre chaque montée.',
     t: 3.2,
     A: {
       h: [122, 186],
@@ -153,6 +158,7 @@ const EX = {
   mur: {
     n: 'Pompes contre le mur',
     c: 'Corps bien droit, approche la poitrine du mur.',
+    f: 'Rapproche tes pieds du mur.',
     t: 3,
     wall: 186,
     A: {
@@ -183,6 +189,7 @@ const EX = {
   pompe: {
     n: 'Pompes sur les genoux',
     c: "Genoux au sol, ventre serré, coudes vers l'arrière.",
+    f: 'Fais-les debout, contre un mur.',
     t: 3.2,
     A: {
       h: [104, 170],
@@ -220,6 +227,7 @@ const EX = {
   planche: {
     n: 'Gainage',
     c: 'Corps bien aligné, ventre serré, et tu respires.',
+    f: 'Pose les genoux au sol, dos toujours bien droit.',
     time: 1,
     hold: 1,
     t: 4,
@@ -259,6 +267,7 @@ const EX = {
   chaise: {
     n: 'La chaise',
     c: 'Dos contre le mur, cuisses parallèles au sol.',
+    f: 'Descends moins bas, les fesses plus hautes que les genoux.',
     time: 1,
     hold: 1,
     t: 4,
@@ -291,6 +300,7 @@ const EX = {
   abdo: {
     n: 'Relevés de buste',
     c: 'Décolle les épaules, menton loin de la poitrine.',
+    f: 'Monte à peine les épaules, les mains soutiennent la tête, sans tirer.',
     t: 3,
     A: {
       h: [122, 189],
@@ -320,6 +330,7 @@ const EX = {
   chien: {
     n: 'Équilibre à quatre pattes',
     c: 'À quatre pattes, tends un bras et la jambe opposée.',
+    f: 'Tends seulement la jambe, les deux mains restent au sol.',
     t: 3.6,
     alt: 1,
     A: {
@@ -358,6 +369,7 @@ const EX = {
   curl: {
     n: 'Biceps',
     c: 'Coudes collés au corps, monte et redescends lentement.',
+    f: 'Assieds-toi sur une chaise solide, sans poids si besoin.',
     t: 3,
     kg: 1,
     A: {
@@ -378,6 +390,7 @@ const EX = {
   epaule: {
     n: 'Développé épaules',
     c: 'Pousse au-dessus de la tête, sans cambrer.',
+    f: 'Assieds-toi sur une chaise solide, avec moins de poids ou sans rien.',
     t: 3,
     kg: 1,
     ...fr,
@@ -409,6 +422,7 @@ const EX = {
   tirage: {
     n: 'Tirage dos',
     c: 'Penche-toi, dos plat, tire les coudes vers le plafond.',
+    f: 'Une main en appui sur une chaise solide, un bras à la fois.',
     t: 3,
     kg: 1,
     A: {
@@ -439,6 +453,7 @@ const EX = {
   etire: {
     n: 'Étirement et respiration',
     c: 'Grandis-toi, inspire en montant, souffle en descendant.',
+    f: 'Assieds-toi sur une chaise solide si tu préfères.',
     time: 1,
     z: 1,
     t: 6,
@@ -471,6 +486,7 @@ const EX = {
   velo: {
     n: 'Vélo',
     c: "Sur le dos, un genou vient vers toi, l'autre jambe s'allonge.",
+    f: 'Garde la tête posée au sol, et va lentement.',
     t: 2.2,
     alt: 1,
     A: {
@@ -501,6 +517,7 @@ const EX = {
   jambes: {
     n: 'Relevés de jambes',
     c: 'Dos plaqué au sol, monte et redescends lentement.',
+    f: 'Plie les genoux, et une jambe à la fois.',
     t: 3.4,
     A: {
       h: [122, 189],
@@ -530,6 +547,7 @@ const EX = {
   grimpeur: {
     n: 'Le grimpeur',
     c: "En position de pompe, ramène un genou puis l'autre.",
+    f: "Mains contre un mur, ramène un genou puis l'autre, lentement.",
     t: 1.4,
     alt: 1,
     A: {
@@ -560,6 +578,7 @@ const EX = {
   ciseaux: {
     n: 'Les ciseaux',
     c: 'Jambes tendues, elles montent et descendent en alternance.',
+    f: 'Garde les jambes plus hautes, genoux un peu pliés.',
     t: 1.6,
     alt: 1,
     A: {
@@ -591,6 +610,7 @@ const EX = {
   cuisse: {
     n: 'Devant des cuisses',
     c: "Attrape ton pied derrière toi, genoux côte à côte. Un mur peut t'aider.",
+    f: "Tiens-toi à un mur ou au dossier d'une chaise solide.",
     time: 1,
     z: 1,
     tenu: 2,
@@ -613,6 +633,7 @@ const EX = {
   ischio: {
     n: 'Arrière des jambes',
     c: 'Un talon devant, jambe tendue. Recule les fesses, dos plat.',
+    f: "Assieds-toi au bord d'une chaise solide, une jambe tendue devant. Penche-toi un peu, dos droit.",
     time: 1,
     z: 1,
     tenu: 2,
@@ -635,6 +656,7 @@ const EX = {
   hanche: {
     n: 'Devant des hanches',
     c: 'Un genou au sol, un pied devant. Avance doucement le bassin.',
+    f: 'Mets un coussin sous le genou, et une main sur une chaise solide.',
     time: 1,
     z: 1,
     tenu: 2,
@@ -676,6 +698,7 @@ const EX = {
   chat: {
     n: 'Dos rond, dos creux',
     c: 'À quatre pattes. Creuse le dos en inspirant, arrondis-le en soufflant.',
+    f: 'Debout, les mains posées sur une table solide.',
     time: 1,
     z: 1,
     t: 6,
@@ -715,6 +738,7 @@ const EX = {
   enfant: {
     n: "Posture de l'enfant",
     c: 'Fesses vers les talons, bras loin devant, front vers le sol.',
+    f: 'Mets un coussin entre les fesses et les talons.',
     time: 1,
     z: 1,
     tenu: 1,
@@ -755,6 +779,7 @@ const EX = {
   poitrine: {
     n: 'Genoux vers la poitrine',
     c: 'Sur le dos, ramène les genoux vers toi, mains derrière les cuisses ou sur les jambes.',
+    f: 'Un genou à la fois.',
     time: 1,
     z: 1,
     tenu: 1,
@@ -781,6 +806,102 @@ const EX = {
       a: [
         [100, 159],
         [102, 159],
+      ],
+    },
+  },
+  /* haut du corps */
+  boxe: {
+    n: 'Boxe',
+    c: "Poings devant le menton. Un bras puis l'autre, sans bloquer le coude.",
+    f: 'Assieds-toi sur une chaise solide, avec des coups plus lents.',
+    time: 1,
+    t: 1,
+    alt: 1,
+    A: {
+      h: [108, 116],
+      s: [111, 65],
+      f: [
+        [94, 196],
+        [126, 196],
+      ],
+      a: [
+        [130, 62],
+        [134, 62],
+      ],
+    },
+    B: {
+      h: [108, 116],
+      s: [114, 66],
+      f: [
+        [94, 196],
+        [126, 196],
+      ],
+      a: [
+        [168, 65],
+        [136, 61],
+      ],
+    },
+  },
+  cercles: {
+    n: 'Cercles de bras',
+    c: "Bras tendus sur les côtés, fais des cercles vers l'arrière.",
+    f: 'Plie les coudes, le bout des doigts sur les épaules.',
+    time: 1,
+    t: 2.4,
+    ...fr,
+    A: {
+      h: [120, 116],
+      s: [120, 64],
+      f: [
+        [108, 196],
+        [132, 196],
+      ],
+      a: [
+        [54, 76],
+        [186, 76],
+      ],
+    },
+    B: {
+      h: [120, 116],
+      s: [120, 64],
+      f: [
+        [108, 196],
+        [132, 196],
+      ],
+      a: [
+        [54, 52],
+        [186, 52],
+      ],
+    },
+  },
+  triceps: {
+    n: 'Triceps',
+    c: 'Penche-toi, coudes hauts et fixes. Tends les bras derrière toi.',
+    f: 'Sans poids, ou un bras à la fois en appui sur une chaise solide.',
+    t: 3,
+    kg: 1,
+    A: {
+      h: [92, 122],
+      s: [136, 94],
+      f: [
+        [108, 196],
+        [114, 196],
+      ],
+      a: [
+        [118, 137],
+        [122, 137],
+      ],
+    },
+    B: {
+      h: [92, 122],
+      s: [136, 94],
+      f: [
+        [108, 196],
+        [114, 196],
+      ],
+      a: [
+        [84, 114],
+        [88, 114],
       ],
     },
   },
@@ -989,36 +1110,43 @@ const PR = [
   {
     id: 'halteres',
     n: 'Haut du corps',
-    d: "Avec haltères ou bouteilles d'eau",
+    d: "Bras, épaules, dos. Haltères ou bouteilles d'eau",
     fig: 'curl',
     v: [
       [
         2,
-        45,
+        40,
         [
           ['epaule', 8],
           ['tirage', 8],
           ['curl', 8],
+          ['triceps', 8],
+          ['mur', 8],
+          ['boxe', 20],
         ],
       ],
       [
         2,
-        35,
+        30,
         [
           ['epaule', 10],
           ['tirage', 12],
           ['curl', 12],
+          ['triceps', 10],
           ['pompe', 8],
+          ['boxe', 30],
         ],
       ],
       [
         3,
-        30,
+        25,
         [
           ['epaule', 12],
           ['tirage', 15],
           ['curl', 15],
+          ['triceps', 12],
           ['pompe', 12],
+          ['boxe', 40],
         ],
       ],
     ],
@@ -1159,15 +1287,15 @@ const OZ = ['etire', 'cuisse', 'ischio', 'hanche', 'chat', 'enfant', 'poitrine']
     ],
     halteres: [
       ['etire', 30],
-      ['chat', 30],
-      ['enfant', 30],
+      ['chat', 40],
     ],
   },
-  avant = (p) => (!S.doux || p.l[0]?.[0] === 'marche' ? [] : [['marche', 30], ['pas', 8]]), // prettier-ignore
+  avant = (p) =>
+    !S.doux || p.l[0]?.[0] === 'marche' ? [] : p.id === 'halteres' ? [['cercles', 30], ['boxe', 20]] : [['marche', 30], ['pas', 8]], // prettier-ignore
   apres = (p) =>
     !S.doux || EX[p.l[p.l.length - 1]?.[0]]?.z
       ? []
-      : [...menL(CAL[p.cal || p.id] || CAL.corps)].sort((a, b) => OZ.indexOf(a[0]) - OZ.indexOf(b[0]));
+      : [...menL(CAL[p.cal || p.id] || CAL.corps, undefined, p.id)].sort((a, b) => OZ.indexOf(a[0]) - OZ.indexOf(b[0]));
 // la suite complète : un repos, un exercice, un repos, un exercice…
 function plan(p) {
   const o = [],

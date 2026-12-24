@@ -28,9 +28,10 @@ const MK = ['', 'genou', 'dos'],
       ciseaux: ['mur'],
       planche: ['chien'],
       grimpeur: ['genoux'],
-      pompe: ['mur'],
-      tirage: ['curl'],
-      epaule: ['mur'],
+      pompe: ['mur', 'boxe'],
+      tirage: ['curl', 'cercles', 'boxe'],
+      triceps: ['curl', 'cercles', 'boxe'],
+      epaule: ['mur', 'cercles'],
       ischio: ['cuisse'],
       _: ['chien', 'pont', 'mur', 'fente', 'pas', 'marche'],
       z: ['cuisse', 'etire'],
@@ -41,13 +42,18 @@ function menN(a, b, n) {
   const A = EX[a],
     B = EX[b];
   if (B.z) return B.tenu === 2 ? 40 : 30;
-  if (B.time) return A.time ? cl(n, 10, 45) : cl(Math.round((n * 1.5) / 5) * 5, 10, 40);
+  const min = b === 'cercles' ? 20 : 10; // un cercle dure 2,4 s
+  if (B.time) return A.time ? cl(n, min, 45) : cl(Math.round((n * 1.5) / 5) * 5, min, 40);
   const k = A.time ? cl(Math.round(n / 4) * 2, 6, 16) : cl(n, 5, 20);
   return B.alt ? k + (k % 2) : k;
 }
-// debout : séance sans tapis, donc rien au sol.
+// l'express se fait sans tapis, donc rien au sol ; la séance du haut du corps garde seulement des mouvements du haut
+const remplace = (M, id, seance) =>
+  seance === 'express' && !EX[id].z
+    ? ['mur', 'marche']
+    : [...M[id], ...(seance === 'halteres' ? [] : EX[id].z ? M.z : M._)];
 // remplace dans une liste [mouvement, quantité, kilos], sans créer de doublon ; tout est pris : on retire
-function menL(l, m = G ? '' : S.men, debout) {
+function menL(l, m = G ? '' : S.men, id0) {
   const M = MEN[m];
   if (!M) return l;
   const pris = new Set(l.map((x) => x[0]).filter((id) => !M[id])),
@@ -56,7 +62,7 @@ function menL(l, m = G ? '' : S.men, debout) {
     const [id, n] = x;
     if (!M[id]) return [x];
     if (!(id in map)) {
-      const c = (debout ? ['mur', 'marche'] : [...M[id], ...M[EX[id].z ? 'z' : '_']]).find((k) => !pris.has(k));
+      const c = remplace(M, id, id0).find((k) => !pris.has(k));
       map[id] = c;
       if (c) pris.add(c);
     }
@@ -65,7 +71,7 @@ function menL(l, m = G ? '' : S.men, debout) {
 }
 const menager = (p) => {
   if (G || !MEN[S.men]) return p;
-  const l = menL(p.l, S.men, p.id === 'express');
+  const l = menL(p.l, S.men, p.id);
   return l.length ? { ...p, l } : p;
 };
 const menChoix = () =>
@@ -91,9 +97,9 @@ function malFin() {
   home();
 }
 function malFeuille(t, p, b) {
-  $('malx').firstChild.innerHTML =
+  $('malx').firstElementChild.innerHTML =
     `<h2>${t}</h2><p>${p}</p><div class="btns">${b.map(([n, , c], i) => `<button class="${c || 'alt'}" data-b="${i}">${n}</button>`).join('')}</div><p class="dim" style="margin-top:14px"><small>L'appli ne remplace pas un avis médical. Douleur forte, dans la poitrine, vertige ou souffle coupé : arrête tout et appelle de l'aide.</small></p>`;
-  $('malx').firstChild.onclick = (e) => {
+  $('malx').firstElementChild.onclick = (e) => {
     const i = e.target.dataset.b;
     if (i !== undefined) b[i][1]();
   };
@@ -149,7 +155,7 @@ function malZone(m) {
       ids
         .filter((k) => MEN[m][k])
         .forEach((k) => {
-          const c = [...MEN[m][k], ...MEN[m][EX[k].z ? 'z' : '_']].find((x) => !pris.has(x));
+          const c = remplace(MEN[m], k, P.id).find((x) => !pris.has(x));
           if (c) pris.add((o[k] = c));
         });
       return o;

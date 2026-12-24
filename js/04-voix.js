@@ -3,6 +3,20 @@ const VX = { lila: 'Lila, voix de femme', sami: "Sami, voix d'homme", off: 'Sans
   SPOT = ['lila', 'sami'];
 if (!VX[S.vox]) S.vox = S.voice === false ? 'off' : '';
 const vox = () => S.vox || (S.coach === 'sami' ? 'sami' : 'lila');
+// un fichier demandé en avance n'est téléchargé qu'une fois
+const OCT = {},
+  oct = (u) =>
+    OCT[u] ||
+    (OCT[u] = fetch(u)
+      .then((r) => {
+        if (!r.ok) throw 0;
+        return r.arrayBuffer();
+      })
+      .catch((e) => {
+        delete OCT[u];
+        throw e;
+      })),
+  voixU = (v) => `voix/${v}.mp3?v=9`;
 const BK = {};
 let src = [],
   AC;
@@ -10,13 +24,11 @@ function bank(v) {
   if (SPOT.includes(v) && !BK[v]) {
     BK[v] = {};
     BK[v].p = Promise.all([
-      fetch(`voix/${v}.mp3?v=8`)
-        .then((r) => {
-          if (!r.ok) throw 0;
-          return r.arrayBuffer();
-        })
-        .then((b) => ctx().decodeAudioData(b)),
-      fetch(`voix/${v}.json?v=8`).then((r) => r.json()),
+      oct(voixU(v)).then((b) => {
+        delete OCT[voixU(v)];
+        return ctx().decodeAudioData(b);
+      }),
+      fetch(`voix/${v}.json?v=9`).then((r) => r.json()),
     ])
       .then(([b, i]) => {
         BK[v].b = b;

@@ -37,14 +37,14 @@ function setVol() {
     mg.gain.setTargetAtTime(mk ? lvl() : 0, AC.currentTime, 0.08);
   }
 }
+const musU = (k) => `musique/${k}.mp3`;
 const mbuf = (k) =>
   mb[k] ||
-  (mb[k] = fetch(`musique/${k}.mp3`)
-    .then((r) => {
-      if (!r.ok) throw 0;
-      return r.arrayBuffer();
+  (mb[k] = oct(musU(k))
+    .then((b) => {
+      delete OCT[musU(k)];
+      return ctx().decodeAudioData(b);
     })
-    .then((b) => ctx().decodeAudioData(b))
     .catch(() => {
       delete mb[k];
     }));

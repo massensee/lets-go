@@ -55,23 +55,21 @@ function ambiance() {
     i = Math.floor(w / 3);
   scene(ds[i % ds.length] || 'jaune');
   new Image().src = `deco/${ds[(i + 1) % ds.length]}.jpg`;
+  music(run ? piste(Q[I].id, i) : '');
+}
+// la musique d'un mouvement ; i change tous les trois mouvements
+function piste(id, i) {
   const m = S.mus === 'off' ? 'off' : S.mus === 'perso' ? 'perso' : G && !G.host && G.mu ? G.mu : S.mus;
-  music(
-    !run || m === 'off'
-      ? ''
-      : m === 'auto' || (!(m in MU) && m !== 'perso')
-        ? EX[Q[I].id].z
-          ? 'zen'
-          : ['energie', 'soleil', 'funk'][i % 3]
-        : m,
-  );
+  if (m === 'off') return '';
+  if (m !== 'auto' && (m in MU || m === 'perso')) return m;
+  return EX[id].z ? 'zen' : ['energie', 'soleil', 'funk'][i % 3];
 }
 function sheet() {
   const lock = G && !G.host,
     d = lock ? G.dc || 'auto' : S.deco,
     b = (k, n, i) =>
       `<button data-d="${k}" aria-pressed="${k === d}" ${lock ? 'disabled' : ''}><i ${k in DE && k !== 'jaune' ? `style="background-image:url(deco/${k}_p.jpg)"` : ''}>${i || ''}</i>${n}</button>`;
-  $('amb').firstChild.innerHTML =
+  $('amb').firstElementChild.innerHTML =
     `<h2>Ambiance</h2><h3>Décor</h3>${lock ? '<p class="dim"><small>Dans la salle, c\'est l\'hôte qui choisit le décor, pour que tout le monde soit au même endroit.</small></p>' : ''}<div class="dec">${b('auto', 'Voyage', '↻')}${Object.entries(
       DE,
     )
@@ -129,7 +127,7 @@ $('amb').onclick = (e) => {
   if (e.target === $('amb')) return closeA();
   const b = e.target.closest('[data-d],[data-m],[data-x]');
   if (!b || b.disabled) return;
-  const y = $('amb').firstChild.scrollTop;
+  const y = $('amb').firstElementChild.scrollTop;
   if (b.dataset.d) {
     S.deco = b.dataset.d;
     ds = pickD();
@@ -145,7 +143,7 @@ $('amb').onclick = (e) => {
   }
   save();
   sheet();
-  $('amb').firstChild.scrollTop = y;
+  $('amb').firstElementChild.scrollTop = y;
 };
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('amb').hidden) closeA();

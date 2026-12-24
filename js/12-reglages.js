@@ -54,8 +54,80 @@ function progress() {
       .join('') || '<p class="dim">Ta première séance apparaîtra ici. Six minutes suffisent pour commencer.</p>'
   }`;
 }
+/* marche à suivre en images, quand le téléphone n'autorise pas le bouton « Installer » */
+const IC = {
+  partage: '<path d="M12 15V3m0 0L8 7m4-4 4 4M7 10H5v11h14V10h-2"/>',
+  plus: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8m-4-4h8"/>',
+  points: '<path d="M12 5v.01M12 12v.01M12 19v.01"/>',
+  monde: '<circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4z"/>',
+  ok: '<path d="m5 12 5 5 9-10"/>',
+};
+function aideInst() {
+  const u = navigator.userAgent,
+    ios = /iphone|ipad|ipod/i.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+    // page ouverte à l'intérieur d'une autre appli : l'installation y est impossible
+    dans =
+      /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Messenger|Snapchat|TikTok|; wv\)/i.test(u) || (ios && !/safari/i.test(u)),
+    autre = ios && /crios|fxios|edgios|gsa/i.test(u),
+    // Firefox et Samsung Internet n'ont pas le même menu : le plus simple est de passer par Chrome
+    ailleurs = !ios && /firefox|samsungbrowser|opr\//i.test(u),
+    pc = !ios && !/android/i.test(u),
+    L = [
+      ...(dans || autre || ailleurs
+        ? [['monde', `Copie le lien, puis ouvre-le dans <b>${ios ? 'Safari' : 'Chrome'}</b>.`]]
+        : []),
+      ...(ios
+        ? [
+            ['partage', 'Touche <b>Partager</b>. Tu ne le vois pas ? Il est dans le menu <b>•••</b>.'],
+            ['plus', "Descends, puis touche <b>Sur l'écran d'accueil</b>."],
+            ['ok', 'Touche <b>Ajouter</b>. Le logo est sur ton écran.'],
+          ]
+        : pc
+          ? [
+              ['plus', "Dans Chrome ou Edge, clique sur l'icône d'installation à droite de l'adresse."],
+              ['points', 'Tu ne la vois pas ? Ouvre le menu du navigateur et cherche <b>Installer</b>.'],
+              ['ok', "Valide. L'application est sur ton ordinateur."],
+            ]
+          : [
+              ['points', 'Touche le menu <b>⋮</b> de Chrome, en haut à droite.'],
+              ['plus', "Touche <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>."],
+              ['ok', 'Valide. Le logo est sur ton écran.'],
+            ]),
+    ];
+  $('aide').firstElementChild.innerHTML =
+    `<h2>Installer Let's go</h2><ol class="pas">${L.map(([i, t]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg><span>${t}</span></li>`).join('')}</ol>${ios || pc ? '' : '<p class="dim"><small>Tu viens de WhatsApp et tu ne trouves pas ? Touche ⋮, puis « Ouvrir dans Chrome ».</small></p>'}<div class="btns"><button class="go" id="aiok">J'ai compris</button><button class="alt" id="aicp">Copier le lien</button></div>`;
+  $('aide').hidden = false;
+  $('aiok').focus();
+  $('aiok').onclick = () => ($('aide').hidden = true);
+  $('aicp').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(base());
+      $('aicp').textContent = 'Lien copié';
+    } catch {
+      $('aicp').textContent = base();
+    }
+  };
+}
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') $('aide').hidden = true;
+});
+$('aide').onclick = (e) => {
+  if (e.target === $('aide')) $('aide').hidden = true;
+};
 /* installation : bandeau sur l'accueil, tant que l'appli n'est pas installée */
 let dip;
+// la fenêtre du navigateur ne peut servir qu'une fois
+async function demande() {
+  const d = dip;
+  dip = null;
+  if (!d) return aideInst();
+  try {
+    d.prompt();
+    await d.userChoice;
+  } catch {}
+  installer();
+  settings();
+}
 function installer() {
   const b = $('instal'),
     pose = matchMedia('(display-mode:standalone)').matches || navigator.standalone,
@@ -65,19 +137,9 @@ function installer() {
     tel = ios || /android/i.test(navigator.userAgent);
   b.hidden = !base() || pose || S.sansInst || !(dip || tel);
   if (b.hidden) return;
-  const safari = ios && !/crios|fxios|edgios|gsa/i.test(navigator.userAgent);
-  b.innerHTML = `<img src="logo-192.png" alt="" width="52" height="52"><div><b>Installe Let's go sur ${tel ? 'ton téléphone' : 'cet ordinateur'}</b>${dip ? '' : `<p>${ios ? (safari ? "Touche le bouton Partager, puis « Sur l'écran d'accueil »." : "Ouvre cette page dans Safari, touche Partager, puis « Sur l'écran d'accueil ».") : "Ouvre le menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil »."}</p>`}</div><div class="ib">${dip ? '<button class="go" id="ioui">Installer</button>' : ''}<button class="alt" id="inon">Plus tard</button></div>`;
-  if (dip)
-    $('ioui').onclick = async () => {
-      const d = dip;
-      dip = null;
-      d.prompt();
-      try {
-        await d.userChoice;
-      } catch {}
-      installer();
-      settings();
-    };
+  b.innerHTML = `<img src="logo-192.png" alt="" width="52" height="52"><div><b>Installe Let's go sur ${tel ? 'ton téléphone' : 'cet ordinateur'}</b><p>Elle s'ouvre comme une vraie appli, même sans connexion.</p></div><div class="ib"><button class="go" id="ioui">${dip ? 'Installer' : 'Comment faire ?'}</button><button class="alt" id="inon">Plus tard</button></div>`;
+  if (!dip) $('ioui').onclick = aideInst;
+  if (dip) $('ioui').onclick = demande;
   $('inon').onclick = () => {
     S.sansInst = 1;
     save();
@@ -110,7 +172,7 @@ function settings() {
     ios = /iphone|ipad/i.test(navigator.userAgent);
   if (document.activeElement?.id === 'nm') return;
   $('reglages').innerHTML =
-    `<h2>Réglages</h2>${base() && !alone ? `<div class="f"><span>Installer sur ce téléphone</span>${dip ? '<button class="go" id="inst">Installer l\'application</button>' : `<p class="dim">${ios ? "Dans Safari : bouton Partager, puis « Sur l'écran d'accueil »." : "Menu ⋮ du navigateur, puis « Installer l'application » ou « Ajouter à l'écran d'accueil »."}</p>`}</div>` : ''}
+    `<h2>Réglages</h2>${base() && !alone ? `<div class="f"><span>Installer sur cet appareil</span>${dip ? '<button class="go" id="inst">Installer l\'application</button>' : '<button class="alt" id="insta">Comment faire ?</button>'}</div>` : ''}
 <div class="f"><label for="nm">Ton prénom</label><input type="text" id="nm" maxlength="20" autocomplete="given-name" value="${esc(S.name)}"></div>
 <div class="f"><span>Ton coach</span>${seg(
       'sco',
@@ -136,6 +198,7 @@ function settings() {
     $('hi').textContent = nm() ? `On bouge, ${nm()} ?` : 'Tu bouges, je compte.';
   };
   $('ra').onclick = openA;
+  if ($('insta')) $('insta').onclick = aideInst;
   const on = (id, f) =>
     ($(id).onclick = (e) => {
       const i = e.target.dataset.i;
@@ -162,11 +225,7 @@ function settings() {
       sample();
     }
   };
-  if ($('inst'))
-    $('inst').onclick = () => {
-      dip.prompt();
-      dip = null;
-    };
+  if ($('inst')) $('inst').onclick = demande;
 }
 function refresh() {
   const y = scrollY;
