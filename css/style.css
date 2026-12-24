@@ -177,18 +177,6 @@ select {
   width: 100%;
   height: auto;
 }
-#hero canvas,
-#hero svg {
-  width: 156%;
-  margin-left: -30%;
-  max-width: none;
-}
-#hero {
-  overflow: visible;
-}
-#top {
-  overflow: hidden;
-}
 nav {
   position: sticky;
   top: 0;
@@ -372,14 +360,6 @@ main {
   background: var(--soft);
   min-height: 44px;
   padding: 0 14px;
-}
-@media (max-width: 560px) {
-  .hero {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  }
-  .hero .fig {
-    margin-right: -14px;
-  }
 }
 
 #play {
@@ -830,8 +810,9 @@ main {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    rgba(30, 8, 28, 0.62),
-    rgba(30, 8, 28, 0) 26%,
+    rgba(30, 8, 28, 0.8),
+    rgba(30, 8, 28, 0.66) 15%,
+    rgba(30, 8, 28, 0) 34%,
     rgba(30, 8, 28, 0) 66%,
     rgba(30, 8, 28, 0.6)
   );
@@ -1455,12 +1436,306 @@ main {
   white-space: nowrap;
 }
 @media (max-width: 700px) and (orientation: portrait) {
-  #play:not(.duo) #hb {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    max-width: 190px;
+  /* boutons sur une ligne, consigne dessous sur toute la largeur : le coach garde la place */
+  #play:not(.duo) #ph {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+  }
+  #play:not(.duo) #hb button {
+    flex: 1 1 auto;
+    padding: 0 6px;
+    font-size: 14px;
   }
 }
 #malx .btns {
   margin-top: 16px;
+}
+
+/* version plus facile, préparation, installation */
+#fac[hidden] {
+  display: none;
+}
+.duo #fac {
+  display: none;
+}
+#prep progress {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--hot);
+  margin: 6px 0 14px;
+}
+.pas {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.pas li {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+.pas svg {
+  width: 48px;
+  height: 48px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--sun);
+  fill: none;
+  stroke: #3a1035;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* accueil vivant */
+#top {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  height: min(88svh, 740px);
+  background: linear-gradient(#ffc42e, #ff9d3c);
+}
+#ciel,
+#vie {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+#vie {
+  z-index: -1;
+  pointer-events: none;
+}
+#ciel i {
+  position: absolute;
+  inset: -2% -4%;
+  background: center 72% / cover no-repeat;
+  opacity: 0;
+  transition: opacity 1.2s;
+  animation: derive 26s ease-in-out infinite alternate;
+}
+#ciel i.on {
+  opacity: 1;
+}
+#ciel i.nuit {
+  filter: brightness(0.36) sepia(0.5) hue-rotate(185deg) saturate(1.7) contrast(1.1);
+}
+#top[data-sc='nuit']::after {
+  /* la lune et sa lueur */
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 37%;
+  right: 8%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fffdf2, #f3e9c6 70%);
+  box-shadow:
+    0 0 30px 10px rgba(255, 246, 205, 0.5),
+    0 0 120px 50px rgba(190, 205, 255, 0.28);
+}
+#top::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    rgba(38, 8, 44, 0.5),
+    rgba(38, 8, 44, 0.2) 30%,
+    transparent 52%,
+    transparent 74%,
+    rgba(38, 8, 44, 0.5)
+  );
+}
+@keyframes derive {
+  from {
+    transform: scale(1.02) translateX(-1.2%);
+  }
+  to {
+    transform: scale(1.09) translateX(1.2%);
+  }
+}
+#top > .w {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+#top h1,
+#top p,
+.brand {
+  text-shadow:
+    0 1px 3px rgba(30, 5, 35, 0.5),
+    0 2px 18px rgba(30, 5, 35, 0.7);
+}
+#dsc {
+  margin-left: auto;
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  border-radius: 50%;
+  background: rgba(38, 8, 44, 0.42);
+}
+#dsc svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 14px 0 18px;
+  min-height: 0;
+}
+.hero > div:first-child {
+  display: contents;
+}
+.hero h1 {
+  max-width: 11em;
+}
+.hero p {
+  margin: 8px 0 0;
+  max-width: 34ch;
+}
+.hero .hb {
+  order: 3;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hero .hb button {
+  flex: 1 1 auto;
+  min-height: 56px;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(30, 5, 35, 0.35);
+}
+.hb #duo {
+  background: rgba(38, 8, 44, 0.82);
+  color: #fff;
+}
+#hero {
+  order: 2;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  margin: 0 -18px -10px;
+}
+#hero > img,
+#hero > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform: scale(1.03);
+  transform-origin: 60% 100%;
+}
+#hero > canvas {
+  opacity: 0;
+}
+#hero.vit > canvas {
+  opacity: 1;
+}
+#hero.vit > img {
+  opacity: 0;
+}
+#top[data-sc='nuit'] #hero,
+#end[data-sc='nuit'] .fig {
+  filter: brightness(0.82) saturate(0.9);
+}
+@media (min-width: 800px), (orientation: landscape) {
+  #top {
+    height: min(86svh, 720px);
+    min-height: 330px;
+  }
+  .hero {
+    justify-content: flex-end;
+    padding-bottom: 34px;
+  }
+  .hero > div:first-child {
+    display: block;
+    width: 44%;
+    z-index: 1;
+  }
+  .hero .hb {
+    margin-top: 20px;
+  }
+  .hero .hb button {
+    flex: none;
+  }
+  #ciel i {
+    background-position: center 46%;
+  }
+  #hero {
+    position: absolute;
+    right: -40px;
+    bottom: 0;
+    width: 66%;
+    height: 86%;
+    margin: 0;
+  }
+  #hero > img,
+  #hero > canvas {
+    transform: none;
+  }
+}
+@media (max-height: 460px) {
+  .hero h1 {
+    font-size: 28px;
+  }
+  .hero p {
+    display: none;
+  }
+}
+/* fin de séance dans le même décor */
+#end {
+  --ink: #3a1035;
+  color: #fff;
+  background:
+    linear-gradient(rgba(38, 8, 44, 0.55), rgba(38, 8, 44, 0.72)),
+    var(--ciel, none) center 72% / cover,
+    #3a1035;
+}
+#conf {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#end > div {
+  position: relative;
+}
+#end .fig {
+  /* écran bas : les coachs rétrécissent pour laisser voir « Terminer » */
+  width: clamp(130px, 78svh - 300px, min(420px, 88vw));
+}
+#end .fig canvas,
+#end .fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#end .btns > * {
+  background: var(--sun);
+  color: #3a1035;
+}
+#end #avis {
+  color: #3a1035;
 }
