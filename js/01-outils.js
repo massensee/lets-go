@@ -1,5 +1,5 @@
 // numéro de la version : le même que dans sw.js
-const VERSION = 21;
+const VERSION = 22;
 const $ = (i) => document.getElementById(i),
   esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`),
   pick = (a) => a[(Math.random() * a.length) | 0],

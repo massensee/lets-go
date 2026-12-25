@@ -101,11 +101,13 @@ function aideInst() {
   $('aiok').focus();
   $('aiok').onclick = () => ($('aide').hidden = true);
   $('aicp').onclick = async () => {
+    // garder la salle ou la séance dans le lien, sinon on arrive sur l'accueil
+    const l = base() + (insLien || '');
     try {
-      await navigator.clipboard.writeText(base());
+      await navigator.clipboard.writeText(l);
       $('aicp').textContent = 'Lien copié';
     } catch {
-      $('aicp').textContent = base();
+      $('aicp').textContent = l;
     }
   };
 }
@@ -115,8 +117,22 @@ addEventListener('keydown', (e) => {
 $('aide').onclick = (e) => {
   if (e.target === $('aide')) $('aide').hidden = true;
 };
-/* installation : bandeau sur l'accueil, tant que l'appli n'est pas installée */
-let dip;
+/* installation : bandeau tant que l'appli n'est pas installée. Il est sur l'accueil, et se déplace en bas de l'écran
+ ouvert par un lien (salle, rendez-vous, séance envoyée) : beaucoup de gens découvrent l'appli par là */
+const INS = $('instal');
+let dip,
+  insLien = null; // lien reçu, sans l'adresse du site ; null sur l'accueil
+function invite(ou, lien) {
+  insLien = lien;
+  ou.append(INS);
+  installer();
+}
+function inviteAccueil() {
+  if (insLien === null) return;
+  insLien = null;
+  $('pgm').before(INS);
+  installer();
+}
 // la fenêtre du navigateur ne peut servir qu'une fois
 async function demande() {
   const d = dip;
@@ -130,7 +146,7 @@ async function demande() {
   settings();
 }
 function installer() {
-  const b = $('instal'),
+  const b = INS,
     pose = matchMedia('(display-mode:standalone)').matches || navigator.standalone,
     ios =
       /iphone|ipad|ipod/i.test(navigator.userAgent) ||
@@ -138,7 +154,7 @@ function installer() {
     tel = ios || /android/i.test(navigator.userAgent);
   b.hidden = !base() || pose || S.sansInst || !(dip || tel);
   if (b.hidden) return;
-  b.innerHTML = `<img src="logo-192.png" alt="" width="52" height="52"><div><b>Installe Let's go sur ${tel ? 'ton téléphone' : 'cet ordinateur'}</b><p>Elle s'ouvre comme une vraie appli, même sans connexion.</p></div><div class="ib"><button class="go" id="ioui">${dip ? 'Installer' : 'Comment faire ?'}</button><button class="alt" id="inon">Plus tard</button></div>`;
+  b.innerHTML = `<img src="logo-192.png" alt="" width="52" height="52"><div><b>Installe Let's go sur ${tel ? 'ton téléphone' : 'cet ordinateur'}</b><p>${insLien === null ? "Elle s'ouvre comme une vraie appli, même sans connexion." : 'Ce sera plus simple la prochaine fois. Pour cette séance, reste sur cette page.'}</p></div><div class="ib"><button class="go" id="ioui">${dip ? 'Installer' : 'Comment faire ?'}</button><button class="alt" id="inon">Plus tard</button></div>`;
   if (!dip) $('ioui').onclick = aideInst;
   if (dip) $('ioui').onclick = demande;
   $('inon').onclick = () => {
@@ -155,7 +171,7 @@ addEventListener('beforeinstallprompt', (e) => {
 });
 addEventListener('appinstalled', () => {
   dip = null;
-  $('instal').hidden = true;
+  INS.hidden = true;
 });
 /* réglages */
 const sample = async () => {

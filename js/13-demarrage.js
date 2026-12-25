@@ -6,12 +6,16 @@ if (Math.min(screen.width, screen.height) < 600)
     screen.orientation?.lock?.('portrait').catch(() => {});
   } catch {}
 const joinH = () => {
+  const lien = location.hash;
   const r = rdvLu(location.hash);
   if (r) {
     try {
       history.replaceState(null, '', location.pathname);
     } catch {}
-    if (!G && $('play').hidden) rdvEcran(r, 1);
+    if (!G && $('play').hidden) {
+      rdvEcran(r, 1);
+      invite($('edit'), lien);
+    }
     return;
   }
   const m = /^#r-([a-z0-9]{12})$/.exec(location.hash);
@@ -37,6 +41,7 @@ const joinH = () => {
   if (G || !$('play').hidden) return;
   home();
   detail(p, i);
+  invite($('edit'), lien);
 };
 joinH();
 addEventListener('hashchange', joinH);

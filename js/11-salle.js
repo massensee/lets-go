@@ -446,6 +446,7 @@ function salle(m = '', co = '') {
     `<h2>${co ? "On t'attend dans la salle" : "S'entraîner ensemble"}</h2><div class="lob"><p>${co ? 'Vous ferez la même séance en même temps, et vous pourrez vous voir et vous parler.' : 'Ouvre une salle, envoie le lien, et faites la même séance en même temps. Vous vous voyez, vous vous parlez, le coach compte pour tout le monde. Quatre personnes au maximum.'}</p>
 ${net() ? `<div class="f" style="margin:0"><label for="sn">Ton prénom</label><input type="text" id="sn" maxlength="20" autocomplete="given-name" value="${esc(S.name)}"></div><div class="btns" style="margin:0"><button class="go" id="s1">${co ? 'Rejoindre avec ma caméra' : 'Ouvrir la salle'}</button><button class="alt" id="s2">Sans caméra</button></div><p class="dim"><small>Seules les personnes qui ont le lien peuvent entrer. Rien n'est enregistré. Avec des écouteurs, il n'y a pas d'écho.</small></p>` : "<p><b>La caméra ne marche pas dans cet aperçu.</b> La salle fonctionnera quand l'application sera en ligne à sa propre adresse.</p>"}<p id="sm" role="status" style="font-weight:600"></p></div>`;
   $('sm').textContent = m;
+  if (co) invite($('salle'), '#r-' + co);
   scrollTo(0, $('salle').offsetTop - 70);
   if (!net()) return;
   const f = (c) => () => {
@@ -508,6 +509,7 @@ function lobby() {
     `<h2>Votre salle</h2><div class="lob"><div id="here"></div><p id="pp" role="status"></p><div class="f" style="margin:0"><span>Ton avatar</span><div id="avs"></div></div>${h ? `<div class="btns" style="margin:0"><a class="alt wa" style="padding:0 20px;color:inherit" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('On fait notre séance ensemble ? Rejoins-moi : ' + url())}">Inviter sur WhatsApp</a><button class="alt" id="cp">Copier le lien</button></div><div class="qr"><div id="qr"></div><p>Ou scanne ce code avec l'appareil photo du téléphone à inviter.</p></div><div class="f" style="margin:0"><span>Le niveau</span>${seg('rlv', LV, S.level)}</div><div class="f" style="margin:0"><label for="sp">La séance</label><select id="sp">${al.map((p, i) => `<option value="${i}">${esc(p.n)}, ${dur(p)} min</option>`).join('')}</select></div><button class="alt" id="sa">Décor et musique</button><button class="go" id="sg">Commencer pour tout le monde</button>` : '<p>La séance démarrera toute seule quand la personne qui a ouvert la salle appuiera sur Commencer.</p>'}<button class="alt" id="sl">Quitter la salle</button></div>`;
   roomTo($('here'));
   people();
+  if (!h) invite($('salle'), '#r-' + G.code);
   scrollTo(0, $('salle').offsetTop - 70);
   $('sl').onclick = () => {
     leave();
