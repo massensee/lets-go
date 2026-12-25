@@ -1169,6 +1169,10 @@ main {
   margin-bottom: 22px;
   max-width: 620px;
 }
+#edit > #instal,
+#salle > #instal {
+  margin-top: 26px;
+}
 #instal .alt {
   background: #ffeccb;
   color: #3a1035;
@@ -1190,6 +1194,9 @@ main {
 .ib button {
   flex: 1;
   min-height: 48px;
+  padding: 0 8px;
+  font-size: 16px;
+  white-space: nowrap;
 }
 /* rendez-vous et avis de fin */
 .carte {
