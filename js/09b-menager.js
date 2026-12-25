@@ -93,6 +93,7 @@ function menCarte() {
 let malN = 0;
 function malFin() {
   $('malx').hidden = true;
+  partiel();
   stop();
   home();
 }

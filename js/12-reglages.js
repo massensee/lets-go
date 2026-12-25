@@ -35,6 +35,7 @@ function dec(h) {
 function progress() {
   const ds = new Set(S.hist.map((h) => h.d)),
     d0 = day(),
+    ns = S.hist.filter((h) => !h.p).length,
     tm = S.hist.reduce((a, h) => a + h.m, 0),
     tr = S.hist.reduce((a, h) => a + h.r, 0);
   $('progres').innerHTML = `<h2>Ma semaine</h2><div class="week">${wk()
@@ -44,12 +45,12 @@ function progress() {
     )
     .join(
       '',
-    )}</div><div class="nums"><div><b>${S.hist.length}</b>séance${S.hist.length > 1 ? 's' : ''}</div><div><b>${tm}</b>minutes</div><div><b>${tr}</b>répétitions</div></div><h2>Dernières séances</h2>${
+    )}</div><div class="nums"><div><b>${ns}</b>séance${ns > 1 ? 's' : ''}</div><div><b>${tm}</b>minutes</div><div><b>${tr}</b>répétitions</div></div><h2>Dernières séances</h2>${
     S.hist
       .slice(0, 30)
       .map(
         (h) =>
-          `<div class="log"><b>${esc(h.n)}</b><span class="dim">${new Date(h.d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}, ${h.m} min</span></div>`,
+          `<div class="log"><b>${esc(h.n)}</b><span class="dim">${new Date(h.d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}, ${h.m} min${h.p ? ', arrêtée avant la fin' : ''}</span></div>`,
       )
       .join('') || '<p class="dim">Ta première séance apparaîtra ici. Six minutes suffisent pour commencer.</p>'
   }`;

@@ -10,7 +10,7 @@ const wk = () => {
 };
 const weekN = () => {
   const k = wk().map(day);
-  return S.hist.filter((h) => k.includes(h.d)).length;
+  return S.hist.filter((h) => !h.p && k.includes(h.d)).length;
 };
 const base = () => {
   try {
@@ -119,7 +119,7 @@ $('quick').onclick = () => {
   const j = pgmJour();
   if (j?.auj) return lance(pgmSeance());
   const l = PR.filter((p) => !p.fix && p.id !== 'halteres'),
-    d = S.hist.find((h) => l.some((p) => p.n === h.n));
+    d = S.hist.find((h) => !h.p && l.some((p) => p.n === h.n));
   lance(l[d ? (l.findIndex((p) => p.n === d.n) + 1) % l.length : 0]);
 };
 $('new').onclick = () => editor();

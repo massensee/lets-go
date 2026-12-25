@@ -20,24 +20,26 @@ const joinH = () => {
       history.replaceState(null, '', location.pathname);
     } catch {}
     if (!G) salle('', m[1]);
+    return;
   }
+  // séance envoyée par lien, que l'appli vienne de s'ouvrir ou qu'elle le soit déjà
+  const p = dec(location.hash.slice(1));
+  if (!p) return;
+  try {
+    history.replaceState(null, '', location.pathname);
+  } catch {}
+  let i = S.mine.findIndex((q) => enc(q) === enc(p));
+  if (i < 0) {
+    i = S.mine.push(p) - 1;
+    save();
+  }
+  // pendant une séance ou dans une salle, on la range sans déranger
+  if (G || !$('play').hidden) return;
+  home();
+  detail(p, i);
 };
 joinH();
 addEventListener('hashchange', joinH);
-{
-  const p = dec(location.hash.slice(1));
-  if (p) {
-    S.mine.some((m) => enc(m) === enc(p)) || (S.mine.push(p), save());
-    home();
-    detail(
-      p,
-      S.mine.findIndex((m) => enc(m) === enc(p)),
-    );
-    try {
-      history.replaceState(null, '', location.pathname);
-    } catch {}
-  }
-}
 // dès l'accueil, dans l'ordre où la séance en a besoin : la voix et la première musique, puis le reste pour jouer hors ligne
 const essentiel = () => {
   const v = vox(),

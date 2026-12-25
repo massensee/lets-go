@@ -382,6 +382,7 @@ function fromHost(m) {
   }
   if (m.t === 'stop') {
     if (!$('play').hidden) {
+      partiel();
       stop();
       g.on = 0;
       lobby();

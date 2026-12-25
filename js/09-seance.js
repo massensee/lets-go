@@ -39,6 +39,7 @@ function start(p, rx) {
     .join('');
   $('play').hidden = false;
   document.body.style.overflow = 'hidden';
+  part = null;
   reps = 0;
   malN = 0;
   act = 0;
@@ -374,6 +375,17 @@ function avis(p) {
     }
   };
 }
+/* séance arrêtée avant la fin : l'effort est gardé (jour, minutes, répétitions), sans compter comme une séance entière.
+ Rappelée plusieurs fois, elle met à jour la même ligne ; si la séance va au bout, finish() retire cette ligne. */
+let part = null;
+function partiel() {
+  if (!P || $('play').hidden || act < 40) return;
+  if (!part) S.hist.unshift((part = { d: day(), n: P.n, p: 1 }));
+  part.m = Math.max(1, Math.round(tot / 60));
+  part.r = reps;
+  S.hist = S.hist.slice(0, 400);
+  save();
+}
 function finish() {
   if (G) G.on = 0;
   const p = P,
@@ -383,6 +395,8 @@ function finish() {
     G ? lobby() : home();
     return;
   }
+  if (part) S.hist = S.hist.filter((h) => h !== part);
+  part = null;
   S.hist.unshift({ d: day(), n: p.n, m: t, r: reps });
   S.hist = S.hist.slice(0, 400);
   save();
@@ -430,6 +444,7 @@ for (const c in CT) $(c).onclick = () => (G && !G.host && G.hc?.open ? G.hc.send
 $('pv').onclick = openA;
 $('quit').onclick = () => {
   if ($('quit').dataset.c) {
+    partiel();
     stop();
     if (G?.host) {
       G.on = 0;
@@ -451,6 +466,8 @@ $('quit').onclick = () => {
   }
 };
 document.addEventListener('visibilitychange', () => {
+  // l'appli peut être fermée sans prévenir : on garde ce qui est déjà fait
+  if (document.hidden) partiel();
   if (document.hidden && run && !$('play').hidden) {
     pause(false);
     if (G?.host) cast(stMsg(1));
