@@ -1,6 +1,6 @@
 // Réseau d'abord, copie locale si pas de connexion.
 // À chaque mise en ligne : augmenter ce numéro ET celui de VERSION dans js/01-outils.js (le même).
-const C = 'avectoi-20',
+const C = 'avectoi-21',
   F = [
     './',
     'css/style.css',
@@ -26,9 +26,9 @@ const C = 'avectoi-20',
     'logo-512.png',
   ];
 const CODE = (u) => u.startsWith(self.registration.scope) && /(\/|\.html|\.js|\.css)$/.test(u.split(/[?#]/)[0]);
-// voix, musiques et décors ne changent pas sans changer de numéro : la copie du téléphone suffit, et elle survit aux mises à jour
+// films, voix, musiques et décors ne changent pas sans changer de numéro : la copie du téléphone suffit, et elle survit aux mises à jour
 const M = 'letsgo-media',
-  MEDIA = (u) => u.startsWith(self.registration.scope) && /\/(voix|musique|deco)\/[^/]+$/.test(u.split(/[?#]/)[0]);
+  MEDIA = (u) => u.startsWith(self.registration.scope) && /\/(coach|voix|musique|deco)\/.+$/.test(u.split(/[?#]/)[0]);
 async function media(q) {
   const c = await caches.open(M),
     h = await c.match(q);
@@ -48,10 +48,24 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then((c) => c.addAll(F.map((u) => new Request(u, { cache: 'reload' })))));
 });
+// films déjà téléchargés par une ancienne version : on les garde au lieu de les redemander
+async function garde() {
+  const m = await caches.open(M);
+  for (const n of await caches.keys()) {
+    if (!n.startsWith('avectoi-') || n === C) continue;
+    const c = await caches.open(n);
+    for (const q of await c.keys())
+      if (MEDIA(q.url) && !(await m.match(q))) {
+        const r = await c.match(q);
+        if (r?.status === 200) await m.put(q, r);
+      }
+  }
+}
 self.addEventListener('activate', (e) =>
   e.waitUntil(
-    caches
-      .keys()
+    garde()
+      .catch(() => {})
+      .then(() => caches.keys())
       .then((k) => Promise.all(k.filter((n) => n.startsWith('avectoi-') && n !== C).map((n) => caches.delete(n))))
       .then(() => self.clients.claim()),
   ),
