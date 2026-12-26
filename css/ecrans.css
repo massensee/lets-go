@@ -1,0 +1,874 @@
+/* ---------- la mise en page des écrans (hors séance), surtout sur tablette ----------
+ Tablette : au moins 700 de large et 600 de haut. Couchée, le menu passe sur le côté gauche. */
+.cote {
+  display: none;
+}
+.ajout h3 {
+  margin: 22px 0 10px;
+}
+.deux > .lob + .lob {
+  margin-top: 14px;
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  body {
+    font-size: 18px;
+  }
+  .w {
+    max-width: 1120px;
+    padding-inline: 26px;
+  }
+  small {
+    font-size: 16px;
+  }
+  main section > h1,
+  #salle > h2:first-child,
+  #edit > h2:first-child {
+    font-size: 40px;
+  }
+  h2 {
+    font-size: 26px;
+  }
+  h3 {
+    font-size: 20px;
+  }
+  button {
+    min-height: 52px;
+  }
+  .f {
+    max-width: none;
+    gap: 8px;
+  }
+  input[type='text'],
+  input[type='number'],
+  select,
+  #rh {
+    min-height: 56px;
+  }
+  .row b {
+    font-size: 19px;
+  }
+  /* deux colonnes : ce qu'on remplit à gauche, le reste à droite */
+  .deux,
+  .compo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 36px;
+    align-items: start;
+    margin-top: 20px;
+  }
+  .deux > .lob + .lob {
+    margin-top: 0;
+  }
+  .compo {
+    grid-template-rows: auto 1fr;
+  }
+  .compo .ajout {
+    grid-area: 1 / 2 / 3 / 3;
+    background: var(--soft);
+    border-radius: 24px;
+    padding: 22px;
+  }
+  .ajout h3 {
+    margin: 0 0 14px;
+  }
+  .ajout .pick button {
+    background: var(--bg);
+  }
+  .cote {
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    height: min(56svh, 520px);
+    border-radius: 28px;
+    overflow: hidden;
+    background: url(../deco/plage.jpg) 50% 62% / cover;
+  }
+  .cote img {
+    width: 112%;
+    max-width: none;
+    height: auto;
+  }
+  #rsuite:not(:empty) {
+    background: var(--soft);
+    border-radius: 24px;
+    padding: 22px;
+  }
+  #rsuite:not(:empty) + .cote {
+    display: none;
+  }
+  #rsuite h3 {
+    margin-top: 0;
+  }
+  .jours button {
+    min-height: 60px;
+    padding: 0;
+  }
+  .lob,
+  .lob #room {
+    max-width: none;
+  }
+  /* réglages : deux colonnes de cartes */
+  .regl {
+    columns: 2;
+    column-gap: 22px;
+  }
+  .regl .f {
+    break-inside: avoid;
+    margin: 0 0 22px;
+    padding: 20px;
+    border-radius: 22px;
+    background: var(--soft);
+  }
+  .regl .seg button {
+    flex: 1 1 auto;
+    padding: 0 5px;
+  }
+  .regl .seg,
+  .regl .vox button:not([aria-pressed='true']),
+  .regl .alt {
+    background: var(--bg);
+  }
+  /* programme : deux semaines côte à côte */
+  .sems {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 36px;
+  }
+  .feuille > div {
+    padding: 30px;
+  }
+  .feuille h2 {
+    font-size: 32px;
+  }
+}
+/* tablette couchée : le menu sur le côté, toute la hauteur pour le contenu */
+@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
+  :root {
+    --barre: 0px;
+    --cotem: calc(100px + env(safe-area-inset-left));
+  }
+  body {
+    padding-left: var(--cotem);
+  }
+  nav {
+    inset: 0 auto 0 0;
+    width: var(--cotem);
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    padding: calc(22px + env(safe-area-inset-top)) 0 0 env(safe-area-inset-left);
+  }
+  nav::before {
+    content: '';
+    display: block;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 22px;
+    border-radius: 14px;
+    background: url(../logo-192.png) center / cover;
+  }
+  nav .w {
+    flex-direction: column;
+    gap: 10px;
+    padding-inline: 8px;
+  }
+  nav button {
+    flex: none;
+    min-height: 82px;
+    font-size: 14px;
+    border-radius: 18px;
+  }
+  nav button[aria-current='true'] {
+    background: var(--soft);
+  }
+  nav svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* fin de séance, écran couché : le bilan à gauche, l'avis et « Terminer » à droite, sans défiler */
+@media (orientation: landscape) {
+  #end > div {
+    max-width: 1080px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 0 36px;
+    align-items: center;
+  }
+  #end .fig {
+    grid-row: 1 / 3;
+    width: 100%;
+  }
+  #end .bilan {
+    align-self: end;
+  }
+  #end .suite {
+    align-self: start;
+  }
+}
+@media (orientation: landscape) and (max-height: 599px) {
+  #end {
+    padding: 14px 20px;
+  }
+  #end > div {
+    grid-template-rows: auto;
+  }
+  #end .fig {
+    display: none;
+  }
+  #end .bilan,
+  #end .suite {
+    align-self: center;
+  }
+  #end #avis {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+  }
+  #end .btns {
+    margin-top: 0;
+    gap: 8px;
+  }
+  #end .btns > * {
+    min-height: 50px;
+  }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  #end .bilan h1 {
+    font-size: 48px;
+  }
+  #end .nums b {
+    font-size: 72px;
+  }
+}
+@media (min-width: 700px) and (min-height: 600px) and (orientation: portrait) {
+  #end > div {
+    max-width: 580px;
+  }
+}
+
+/* ---------- l'accueil : la scène, puis une seule séance à faire ---------- */
+body:not([data-v='seances']) #acc {
+  display: none;
+}
+#top {
+  height: min(37svh, 330px);
+}
+.hero {
+  padding: 4px 0 26px;
+}
+#top .hero h1 {
+  font-size: clamp(28px, 8vw, 38px);
+}
+#auj {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin-top: -26px;
+  padding: 20px 18px 6px;
+  border-radius: 26px 26px 0 0;
+  background: var(--bg);
+}
+#auj .q {
+  font-weight: 600;
+  color: light-dark(#c92f1a, #ff8d78);
+}
+#auj h2 {
+  margin: 0;
+  font-size: 29px;
+  line-height: 1.05;
+}
+#auj .go {
+  min-height: 60px;
+  font-size: 20px;
+  font-weight: 800;
+}
+.lien {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.infos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-weight: 600;
+}
+.infos span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.infos svg,
+.week svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.week svg {
+  stroke-width: 3.4;
+}
+#sem:not(:empty) {
+  margin-top: 18px;
+}
+#choix {
+  scroll-margin-top: 10px;
+}
+#choix .f {
+  margin-bottom: 14px;
+}
+#prud {
+  margin-top: 28px;
+  max-width: 62ch;
+}
+/* le programme : discret, pour ne pas concurrencer la séance du jour */
+#pgm,
+#pgm:not([data-n]) {
+  background: var(--soft);
+  color: var(--ink);
+}
+#pgm p,
+#pgm:not([data-n]) p {
+  color: var(--dim);
+}
+#pgm button,
+#pgm:not([data-n]) button {
+  background: var(--bg);
+  color: var(--ink);
+}
+#pgm .pas12 {
+  align-items: center;
+}
+.pas12 i {
+  height: 12px;
+  background: light-dark(#dccfda, #5a3a60);
+}
+.pas12 .fait {
+  background: #d93a24;
+}
+.pas12 .la {
+  height: 20px;
+  background: var(--soleil);
+}
+/* téléphone couché : la scène à gauche, la séance à droite */
+@media (orientation: landscape) and (max-height: 599px) {
+  #acc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    height: calc(100svh - var(--barre));
+    min-height: 296px;
+  }
+  #top {
+    height: 100%;
+    min-height: 0;
+  }
+  #auj {
+    margin: 0;
+    border-radius: 0;
+    align-content: center;
+    padding: 10px 24px;
+    gap: 8px;
+  }
+  #hero {
+    right: 0;
+    width: 100%;
+    height: 66%;
+  }
+  .hero {
+    justify-content: flex-start;
+  }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  body[data-v='seances'] #app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    max-width: 1120px;
+    margin: auto;
+    padding: calc(22px + env(safe-area-inset-top)) 26px 50px;
+  }
+  body[data-v='seances'] main,
+  #seances:not([hidden]) {
+    display: contents;
+  }
+  #seances > *,
+  #acc {
+    grid-column: 1 / -1;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  #seances > :is(#maj, #instal) {
+    order: -1;
+  }
+  #seances > :is(#sem, #pgm) {
+    grid-column: auto;
+    padding: 22px;
+    border-radius: 24px;
+    background: var(--soft);
+  }
+  #sem:empty,
+  #menh:empty {
+    display: none;
+  }
+  #sem:empty + #pgm {
+    grid-column: 1 / -1;
+  }
+  #sem .week span:not(.on) {
+    background: var(--bg);
+  }
+  #pgm {
+    align-content: space-between;
+  }
+  #acc {
+    position: relative;
+    display: block;
+  }
+  #top {
+    height: 570px;
+    border-radius: 28px;
+  }
+  #top .w {
+    padding: 22px 26px 0;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .hero {
+    justify-content: flex-start;
+    padding: 14px 0 0;
+  }
+  #top .hero h1 {
+    max-width: none;
+    font-size: 40px;
+    overflow-wrap: anywhere;
+  }
+  #hero {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 190px;
+    width: auto;
+    height: 264px;
+    margin: 0;
+  }
+  #auj {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    grid-template-columns: minmax(0, 1fr) 232px;
+    gap: 7px 20px;
+    align-items: center;
+    margin: 0;
+    padding: 18px 22px;
+    border-radius: 24px;
+  }
+  /* première visite : une phrase de plus dans la carte, donc une scène un peu plus haute */
+  #acc:has(#auj p ~ .infos) #top {
+    height: 606px;
+  }
+  #acc:has(#auj p ~ .infos) #hero {
+    bottom: 226px;
+  }
+  /* le texte à gauche, les boutons à droite : la carte reste basse et ne cache pas les coachs */
+  #auj > * {
+    grid-column: 1;
+  }
+  #auj .go {
+    grid-area: 1 / 2 / span 2;
+  }
+  #auj .lien {
+    grid-area: 3 / 2;
+  }
+  #auj h2 {
+    font-size: 30px;
+  }
+  #auj p {
+    font-size: 16px;
+  }
+  #auj .go {
+    min-height: 66px;
+    font-size: 22px;
+  }
+  #choix {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 520px);
+    align-items: end;
+    gap: 20px;
+    margin-top: 14px !important;
+  }
+  #choix h2 {
+    margin: 0;
+  }
+  #choix .f {
+    margin: 0;
+  }
+  #bas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    align-items: start;
+    margin-top: 14px !important;
+  }
+  #bas h2,
+  #rdv {
+    margin-top: 0;
+  }
+  .affs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+/* tablette couchée : la scène à gauche, la semaine et le programme à droite, le tout sur un écran */
+@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
+  body[data-v='seances'] #app {
+    grid-template-columns: minmax(0, 1fr) 330px;
+  }
+  #acc {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+  #sem:empty + #pgm {
+    grid-column: 2;
+    grid-row: span 2;
+  }
+  #top {
+    height: 100%;
+    min-height: 570px;
+  }
+  #top .hero h1 {
+    font-size: 36px;
+  }
+  #auj h2 {
+    font-size: 27px;
+  }
+  #sem .week {
+    gap: 5px;
+  }
+}
+
+/* ---------- les affiches et la fiche d'une séance ---------- */
+#choix {
+  margin-bottom: 14px;
+}
+#leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 15px;
+}
+#leg span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+#leg span::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  border-radius: 5px;
+  background: var(--t);
+}
+.aff span + span {
+  margin-top: 0;
+}
+.tete {
+  height: auto;
+  min-height: 220px;
+  padding-bottom: 16px;
+}
+.tete h2 {
+  max-width: 56%;
+  font-size: 30px;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.tete img {
+  right: -26px;
+  width: 226px;
+}
+.corps > .infos {
+  margin: 20px 0 14px;
+}
+.ajust {
+  background: var(--soft);
+  border-radius: 18px;
+  padding: 0 16px;
+}
+.ajust summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  cursor: pointer;
+  list-style: none;
+}
+.ajust summary::-webkit-details-marker {
+  display: none;
+}
+.ajust u {
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+.ajust[open] {
+  padding-bottom: 16px;
+}
+.ajust .seg {
+  background: var(--bg);
+}
+.ajust .seg button {
+  flex: 1 1 auto;
+  padding: 0 4px;
+}
+.ajust .f {
+  margin: 4px 0 0;
+}
+.fiche .corps h3 {
+  margin-top: 24px;
+}
+/* écran couché : l'affiche et « Commencer » restent à gauche, les mouvements défilent à droite */
+@media (orientation: landscape) {
+  .fiche {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 0 24px;
+    margin-left: -18px;
+  }
+  .fiche .tete,
+  .fiche .pied {
+    grid-area: 1 / 1;
+  }
+  .fiche .corps {
+    grid-area: 1 / 2;
+    padding-bottom: 16px;
+  }
+  .fiche .tete {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: calc(100svh - var(--barre));
+    margin: 0;
+    border-radius: 0 28px 28px 0;
+  }
+  .fiche .tete img {
+    bottom: 78px;
+    width: 230px;
+  }
+  .fiche .pied {
+    align-self: end;
+    padding: 0 18px 14px;
+    background: none;
+  }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .aff b {
+    font-size: 20px;
+  }
+  .aff span,
+  #leg {
+    font-size: 17px;
+  }
+  #choix {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 24px;
+  }
+  #choix h2,
+  #leg {
+    grid-column: 1 / -1;
+  }
+  .tete {
+    min-height: 320px;
+    padding: 24px 28px 16px;
+  }
+  .tete h2 {
+    font-size: 48px;
+  }
+  .tete img {
+    width: 330px;
+    right: 10px;
+  }
+  .corps > .infos {
+    font-size: 21px;
+    gap: 8px 26px;
+  }
+  .ajust summary {
+    min-height: 62px;
+  }
+}
+@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
+  .fiche {
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    gap: 0 34px;
+    margin-left: 0;
+  }
+  .fiche .tete {
+    top: 22px;
+    height: calc(100svh - 44px);
+    margin-top: 22px;
+    border-radius: 28px;
+  }
+  .fiche .tete h2 {
+    max-width: none;
+  }
+  .fiche .tete img {
+    width: 118%;
+    right: -9%;
+    bottom: 96px;
+  }
+  .fiche .pied {
+    bottom: 22px;
+    padding: 0 24px 24px;
+  }
+  .fiche .pied .go {
+    min-height: 70px;
+    font-size: 23px;
+  }
+}
+
+/* ---------- progrès ---------- */
+.tabl {
+  display: grid;
+  gap: 30px;
+  padding-top: calc(26px + env(safe-area-inset-top));
+}
+.pave h2 {
+  margin: 0 0 12px;
+}
+.gag {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+}
+.gag h1 {
+  font-size: 31px;
+  text-wrap: balance;
+}
+.gag .go {
+  justify-self: start;
+}
+.cases {
+  display: flex;
+  gap: 10px;
+}
+.cases i {
+  flex: 1;
+  max-width: 120px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--dim);
+  border-radius: 16px;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 19px;
+}
+.cases .fait,
+.mois .fait {
+  background: #d93a24;
+  border-color: #d93a24;
+  color: #fff;
+}
+.cases svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mieux {
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--menthe);
+  color: var(--prune);
+}
+.mieux b {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.pave .nums {
+  margin: 20px 0 0;
+}
+.mois {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  max-width: 520px;
+  text-align: center;
+  font-size: 15px;
+}
+.mois b {
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mois i {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--soft);
+  font-style: normal;
+  font-weight: 600;
+}
+.mois .fait {
+  font-weight: 800;
+}
+.mois .now {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.mois .apres {
+  opacity: 0.45;
+}
+@media (orientation: landscape), (min-width: 700px) {
+  .tabl {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    padding-top: calc(22px + env(safe-area-inset-top));
+  }
+  .tabl .pave {
+    padding: 20px;
+    border-radius: 24px;
+    background: var(--soft);
+  }
+  .tabl .mois i:not(.fait) {
+    background: var(--bg);
+  }
+  .tabl .cote {
+    height: auto;
+    min-height: 260px;
+  }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .tabl .pave {
+    padding: 28px;
+  }
+  main .gag h1 {
+    font-size: 38px;
+  }
+  .cases i {
+    height: 72px;
+    font-size: 24px;
+  }
+  .mieux b {
+    font-size: 22px;
+  }
+  .mois {
+    max-width: none;
+    gap: 8px;
+    font-size: 18px;
+  }
+  .mois i {
+    height: 54px;
+  }
+}
