@@ -105,6 +105,9 @@
         <section id="edit" hidden></section>
         <section id="salle" hidden></section>
       </main>
+      <footer id="bdp">
+        <div class="w"><span>Let's go, créée par massensee. © 2026</span><button id="mlb">Mentions légales</button></div>
+      </footer>
     </div>
     <div id="play" hidden>
       <div id="scn">
@@ -148,6 +151,43 @@
     <div id="prep" class="feuille" hidden role="dialog" aria-modal="true" aria-label="Préparation"><div></div></div>
     <div id="aide" class="feuille" hidden role="dialog" aria-modal="true" aria-label="Installer l'application">
       <div></div>
+    </div>
+    <div id="ml" class="feuille" hidden role="dialog" aria-modal="true" aria-labelledby="mlt">
+      <div>
+        <h2 id="mlt">Mentions légales</h2>
+        <h3>Qui a fait cette appli ?</h3>
+        <p>Let's go est créée et publiée par massensee, à titre personnel. Elle est gratuite et sans publicité.</p>
+        <h3>Contact</h3>
+        <p>
+          Un problème ou une question ?
+          <a href="https://github.com/massensee/lets-go/issues" target="_blank" rel="noopener">Écris à massensee sur GitHub</a>.
+          Il faut un compte GitHub, et le message est public.
+        </p>
+        <h3>Hébergeur</h3>
+        <p>
+          GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Téléphone :
+          <span class="nb">+1 877 448 4820</span>. Contact :
+          <a href="https://support.github.com/contact" target="_blank" rel="noopener">support.github.com/contact</a>
+        </p>
+        <h3>Tes données</h3>
+        <p>
+          Quand tu t'entraînes en solo, ton prénom, tes séances et tes réglages restent sur ton appareil. GitHub enregistre
+          l'adresse IP des visiteurs pour la sécurité.
+        </p>
+        <p>
+          Dans une salle, les autres participants voient ton prénom, et leurs appareils reçoivent ton adresse IP pour la
+          connexion directe. Des services extérieurs (PeerJS, Cloudflare, Google) aident les appareils à se trouver.
+          L'image et le son passent directement entre vous. L'appli ne les enregistre pas.
+        </p>
+        <h3>Santé</h3>
+        <p>Cette appli ne remplace pas un avis médical. En cas de douleur, arrête-toi.</p>
+        <h3>Crédits</h3>
+        <p>
+          Voix de synthèse : Google Gemini. Coachs 3D d'après MakeHuman (CC0).<br />Appels : PeerJS (MIT). QR code :
+          qrcode-generator (MIT). Musiques originales, sons FluidR3 (MIT).<br />Police : Archivo (OFL). Animations : GSAP.
+        </p>
+        <div class="btns"><button class="go" id="mlf">Fermer</button></div>
+      </div>
     </div>
     <div id="amb" class="feuille" hidden role="dialog" aria-modal="true" aria-label="Ambiance"><div></div></div>
     <script src="lib/gsap.min.js"></script>
