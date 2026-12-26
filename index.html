@@ -2,7 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Let's go</title>
     <meta
       name="claude:search"
@@ -14,12 +14,16 @@
     <link rel="apple-touch-icon" href="logo-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Let's go" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" />
+    <link rel="preload" href="font/archivo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/look.css" />
+    <link rel="stylesheet" href="css/ecrans.css" />
+    <link rel="stylesheet" href="css/seance.css" />
   </head>
   <body>
     <div id="app">
-      <header id="top">
+      <header id="acc">
+        <div id="top">
         <div id="ciel" aria-hidden="true"></div>
         <canvas id="vie" aria-hidden="true"></canvas>
         <div class="w">
@@ -32,40 +36,64 @@
             </button>
           </div>
           <div class="hero">
-            <div>
-              <h1 id="hi">Tu bouges, je compte.</h1>
-              <p id="sub">Je te montre le mouvement, je compte à voix haute et je reste jusqu'au bout.</p>
-              <div class="hb">
-                <button class="go" id="quick">C'est parti</button><button id="duo">S'entraîner ensemble</button>
-              </div>
-            </div>
+            <h1 id="hi">Tu bouges, je compte.</h1>
             <div id="hero"><img id="heroi" alt="Les quatre coachs, bras en l'air" width="720" height="500" /></div>
           </div>
         </div>
+        </div>
+        <div id="auj"></div>
       </header>
       <nav>
         <div class="w">
-          <button data-v="seances" aria-current="true">Séances</button><button data-v="progres">Progrès</button
-          ><button data-v="reglages">Réglages</button>
+          <button data-v="seances" aria-current="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12" /></svg
+            >Séances</button
+          ><button data-v="salle" id="duo">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm7.5 0a2.5 2.5 0 1 0 0-5M3 19c0-3 2.500-5 6-5s6 2 6 5m2-5c2.500.3 4 2 4 4.500"
+              /></svg
+            >Ensemble</button
+          ><button data-v="progres">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6m5 6V9m5 11v-8m5 8V4" /></svg>Progrès</button
+          ><button data-v="reglages">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 7h9m5 0h2M4 17h2m5 0h9M15.500 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zm-7 10a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"
+              /></svg
+            >Réglages
+          </button>
         </div>
       </nav>
       <main class="w">
         <section id="seances">
           <div id="maj" role="status" hidden></div>
           <div id="instal" hidden></div>
+          <div id="sem"></div>
           <div id="pgm" class="carte"></div>
-          <div id="rdv" class="carte"></div>
-          <h2>Choisis ta séance</h2>
-          <div class="f" style="margin-bottom: 6px">
-            <span>Ton niveau</span>
-            <div id="lvh"></div>
+          <div id="choix">
+            <h2>Toutes les séances</h2>
+            <div class="f">
+              <span>Ton niveau</span>
+              <div id="lvh"></div>
+            </div>
+            <div class="f">
+              <span>Combien de temps as-tu ?</span>
+              <div id="tps"></div>
+            </div>
+            <p id="leg"></p>
           </div>
           <div id="menh"></div>
-          <div class="list" id="progs"></div>
-          <h2>Mes séances à moi</h2>
-          <div class="list" id="mine"></div>
-          <div class="btns"><button class="alt" id="new">Composer une séance</button></div>
-          <p class="dim" style="margin-top: 28px; max-width: 62ch">
+          <div class="affs" id="progs"></div>
+          <div id="bas">
+            <div id="rdv" class="carte"></div>
+            <div>
+              <h2>Mes séances à moi</h2>
+              <div class="list" id="mine"></div>
+              <div class="btns"><button class="alt" id="new">Composer une séance</button></div>
+            </div>
+          </div>
+          <p class="dim" id="prud">
             <small
               >Une douleur, un vertige, le souffle coupé : on s'arrête. En cas de grossesse, d'opération récente ou de
               problème de santé, demande d'abord l'avis de ton médecin.</small
@@ -79,26 +107,40 @@
       </main>
     </div>
     <div id="play" hidden>
-      <div id="bg"><i></i><i></i></div>
-      <div id="bar"></div>
-      <div id="ph">
-        <div>
-          <em id="nx"></em>
-          <h2 id="pn"></h2>
-          <small id="pc"></small>
+      <div id="scn">
+        <div id="bg"><i></i><i></i></div>
+        <div id="bar"></div>
+        <div id="hb">
+          <button id="quit" aria-label="Quitter">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button
+          ><button id="pv" aria-label="Ambiance : décor, musique et voix">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 18l6-8 4 5 3-3 5 6zM17 7.5a1.5 1.5 0 1 0 0-.01" />
+            </svg></button
+          ><button id="fac" hidden>Plus facile</button><button id="mal">J'ai mal</button>
         </div>
-        <span id="hb"
-          ><button id="pv">Ambiance</button><button id="quit">Quitter</button><button id="mal">J'ai mal</button><button id="fac" hidden>Plus facile</button></span
-        >
+        <div id="stage"></div>
+        <p id="pc"></p>
       </div>
-      <div id="stage"></div>
-      <div id="cnt">
+      <div id="pan">
+        <div id="rep">
+          <b>Tu te reposes</b>
+          <p>Le groupe continue. Reviens quand tu veux.</p>
+          <button id="repr">Reprendre</button><button id="repx">Arrêter ma séance</button>
+        </div>
         <div id="n"></div>
-        <div id="of"></div>
+        <div id="tit">
+          <div id="ph">
+            <em id="nx"></em>
+            <h2 id="pn"></h2>
+          </div>
+          <div id="of"></div>
+        </div>
         <div id="say" aria-live="polite"></div>
-      </div>
-      <div id="ctl">
-        <button id="prev">Refaire</button><button id="pause">Pause</button><button id="skip">Passer</button>
+        <div id="pts" aria-hidden="true"></div>
+        <div id="ctl">
+          <button id="prev">Refaire</button><button id="pause">Pause</button><button id="skip">Passer</button>
+        </div>
       </div>
     </div>
     <div id="end" hidden></div>
@@ -108,7 +150,10 @@
       <div></div>
     </div>
     <div id="amb" class="feuille" hidden role="dialog" aria-modal="true" aria-label="Ambiance"><div></div></div>
+    <script src="lib/gsap.min.js"></script>
+    <script src="lib/Flip.min.js"></script>
     <script src="js/01-outils.js"></script>
+    <script src="js/01b-animations.js"></script>
     <script src="js/02-exercices.js"></script>
     <script src="js/03-dessin.js"></script>
     <script src="js/04-voix.js"></script>

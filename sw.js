@@ -1,9 +1,16 @@
 // Réseau d'abord, copie locale si pas de connexion.
 // À chaque mise en ligne : augmenter ce numéro ET celui de VERSION dans js/01-outils.js (le même).
-const C = 'avectoi-22',
+const C = 'avectoi-23',
   F = [
     './',
     'css/style.css',
+    'css/look.css',
+    'css/ecrans.css',
+    'css/seance.css',
+    'font/archivo.woff2',
+    'lib/gsap.min.js',
+    'lib/Flip.min.js',
+    'js/01b-animations.js',
     'js/01-outils.js',
     'js/02-exercices.js',
     'js/03-dessin.js',
