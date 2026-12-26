@@ -872,3 +872,81 @@ body:not([data-v='seances']) #acc {
     height: 54px;
   }
 }
+
+/* ---------- bas de page et mentions légales ---------- */
+#bdp {
+  display: none;
+}
+body:is([data-v='seances'], [data-v='progres'], [data-v='reglages']) #bdp {
+  display: block;
+  grid-column: 1 / -1;
+}
+/* page courte : la ligne descend quand même tout en bas */
+body:is([data-v='progres'], [data-v='reglages']) #app {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--barre));
+}
+body:is([data-v='progres'], [data-v='reglages']) main {
+  flex: 1 0 auto;
+  width: 100%;
+  padding-bottom: 28px;
+}
+body[data-v='seances'] main {
+  padding-bottom: 20px;
+}
+#bdp .w {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  padding-bottom: 14px;
+  color: var(--dim);
+  font-size: 14px;
+}
+#mlb {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#ml h3 {
+  margin: 18px 0 4px;
+}
+#ml p + p {
+  margin-top: 8px;
+}
+#ml a {
+  color: inherit;
+  font-weight: 700;
+}
+.nb {
+  white-space: nowrap;
+}
+/* le texte est long : « Fermer » reste toujours visible en bas de la fenêtre */
+#ml > div {
+  padding-bottom: 0;
+}
+#ml .btns {
+  position: sticky;
+  bottom: 0;
+  margin: 12px 0 0;
+  padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  #bdp .w,
+  #mlb {
+    font-size: 16px;
+  }
+  body[data-v='seances'] #bdp .w {
+    padding: 0;
+  }
+  body[data-v='seances'] #app {
+    padding-bottom: 24px;
+  }
+}
