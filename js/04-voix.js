@@ -58,7 +58,7 @@ const gapI = (i) => (/^[nd]\d/.test(i) ? 0.06 : 0.16),
   };
 function talk(t, ids = [], mode = 'q') {
   const v = vox();
-  if (v === 'off') return;
+  if (v === 'off' || G?.repos) return;
   if (mode === 'c') hush();
   const k = BK[v];
   if (k?.b) {

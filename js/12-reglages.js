@@ -31,29 +31,72 @@ function dec(h) {
     return p.l.length ? p : 0;
   } catch {}
 }
-/* progrès */
-function progress() {
-  const ds = new Set(S.hist.map((h) => h.d)),
+/* progrès : d'abord ce qui reste à faire, puis une comparaison avec soi-même, puis les 4 dernières semaines */
+const MOTS = ['', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six'],
+  dateC = (d, o = { day: 'numeric', month: 'short' }) => new Date(d + 'T12:00').toLocaleDateString('fr-FR', o);
+function phraseSem() {
+  const n = weekN(),
+    r = S.goal - n;
+  if (!S.hist.length) return ["Ta première séance t'attend", 'Six minutes suffisent pour commencer.'];
+  if (r <= 0) return ['Ta semaine est gagnée !', n > S.goal ? `${n} séances, plus que ton objectif.` : 'Tu as tenu ton objectif.'];
+  if (!n && r > 1) return ['Une séance, et ta semaine est lancée', `Ton objectif : ${S.goal} séances.`];
+  return [`Encore ${MOTS[r]} séance${r > 1 ? 's' : ''} et ta semaine est gagnée`, ''];
+}
+// le dernier progrès sur une même séance ; on ne montre jamais une baisse
+function mieux() {
+  const l = S.hist.filter((h) => !h.p),
+    lim = new Date();
+  lim.setDate(lim.getDate() - 28);
+  const rec = l.filter((h) => h.d >= day(lim));
+  for (const h of rec) {
+    const a = l.slice(l.indexOf(h) + 1).find((x) => x.n === h.n);
+    if (a && a.r && h.r > a.r)
+      return [`${h.n} : ${h.r - a.r} répétition${h.r - a.r > 1 ? 's' : ''} de plus`, `${h.r} le ${dateC(h.d)}, ${a.r} la fois d'avant.`];
+  }
+  if (l.length === 1) return ['Ta première séance est faite', "C'était la plus difficile à commencer."];
+  if (rec.length > 1) return [`${rec.length} séances en 4 semaines`, 'Chaque séance compte, même la plus courte.'];
+  return l.length ? ['Te revoilà !', 'Reprends doucement, sans chercher à rattraper.'] : 0;
+}
+// quatre semaines complètes, du lundi au dimanche, la semaine en cours en bas
+function mois() {
+  const f = new Set(S.hist.map((h) => h.d)),
     d0 = day(),
-    ns = S.hist.filter((h) => !h.p).length,
+    lu = wk()[0],
+    j = [...Array(28)].map((_, i) => {
+      const x = new Date(lu);
+      x.setDate(lu.getDate() - 21 + i);
+      return x;
+    }),
+    n = j.filter((x) => f.has(day(x))).length;
+  return `<div class="mois" role="img" aria-label="${n} jour${n > 1 ? 's' : ''} de sport sur les 4 dernières semaines">${[...'LMMJVSD'].map((x) => `<b>${x}</b>`).join('')}${j
+    .map((x) => {
+      const k = day(x);
+      return `<i class="${f.has(k) ? 'fait ' : ''}${k === d0 ? 'now ' : k > d0 ? 'apres' : ''}">${x.getDate()}</i>`;
+    })
+    .join('')}</div>`;
+}
+function progress() {
+  const ns = S.hist.filter((h) => !h.p).length,
     tm = S.hist.reduce((a, h) => a + h.m, 0),
-    tr = S.hist.reduce((a, h) => a + h.r, 0);
-  $('progres').innerHTML = `<h2>Ma semaine</h2><div class="week">${wk()
-    .map(
-      (d, i) =>
-        `<div>${'LMMJVSD'[i]}<span class="${ds.has(day(d)) ? 'on ' : ''}${day(d) === d0 ? 'now' : ''}">${d.getDate()}</span></div>`,
-    )
-    .join(
-      '',
-    )}</div><div class="nums"><div><b>${ns}</b>séance${ns > 1 ? 's' : ''}</div><div><b>${tm}</b>minutes</div><div><b>${tr}</b>répétitions</div></div><h2>Dernières séances</h2>${
-    S.hist
-      .slice(0, 30)
-      .map(
-        (h) =>
-          `<div class="log"><b>${esc(h.n)}</b><span class="dim">${new Date(h.d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}, ${h.m} min${h.p ? ', arrêtée avant la fin' : ''}</span></div>`,
-      )
-      .join('') || '<p class="dim">Ta première séance apparaîtra ici. Six minutes suffisent pour commencer.</p>'
-  }`;
+    tr = S.hist.reduce((a, h) => a + h.r, 0),
+    n = weekN(),
+    [t, d] = phraseSem(),
+    m = mieux();
+  $('progres').innerHTML =
+    `<div class="tabl"><div class="pave gag"><h1>${t}</h1><div class="cases" role="img" aria-label="${n} séance${n > 1 ? 's' : ''} sur ${S.goal} cette semaine">${[...Array(S.goal)].map((_, i) => (i < n ? '<i class="fait"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></i>' : `<i>${i + 1}</i>`)).join('')}</div>${d ? `<p>${d}</p>` : ''}${S.hist.length ? '' : '<button class="go" id="pr1">Voir ma séance</button>'}</div>
+${S.hist.length ? `<div class="pave">${m ? `<div class="mieux"><b>${esc(m[0])}</b><p>${m[1]}</p></div>` : ''}<div class="nums"><div><b>${ns}</b>séance${ns > 1 ? 's' : ''}</div><div><b>${tm}</b>minute${tm > 1 ? 's' : ''}</div><div><b>${tr}</b>répétition${tr > 1 ? 's' : ''}</div></div></div>` : cote()}
+<div class="pave"><h2>Mes 4 dernières semaines</h2>${mois()}</div>${
+      S.hist.length
+        ? `<div class="pave"><h2>Dernières séances</h2>${S.hist
+            .slice(0, 30)
+            .map(
+              (h) =>
+                `<div class="log"><b>${esc(h.n)}</b><span class="dim">${dateC(h.d, { weekday: 'short', day: 'numeric', month: 'short' })}, ${h.m} min${h.p ? ', arrêtée avant la fin' : ''}</span></div>`,
+            )
+            .join('')}</div>`
+        : ''
+    }</div>`;
+  if ($('pr1')) $('pr1').onclick = () => (go('seances'), scrollTo(0, 0));
 }
 /* marche à suivre en images, quand le téléphone n'autorise pas le bouton « Installer » */
 const IC = {
@@ -189,7 +232,7 @@ function settings() {
     ios = /iphone|ipad/i.test(navigator.userAgent);
   if (document.activeElement?.id === 'nm') return;
   $('reglages').innerHTML =
-    `<h2>Réglages</h2>${base() && !alone ? `<div class="f"><span>Installer sur cet appareil</span>${dip ? '<button class="go" id="inst">Installer l\'application</button>' : '<button class="alt" id="insta">Comment faire ?</button>'}</div>` : ''}
+    `<h1>Réglages</h1><div class="regl">${base() && !alone ? `<div class="f"><span>Installer sur cet appareil</span>${dip ? '<button class="go" id="inst">Installer l\'application</button>' : '<button class="alt" id="insta">Comment faire ?</button>'}</div>` : ''}
 <div class="f"><label for="nm">Ton prénom</label><input type="text" id="nm" maxlength="20" autocomplete="given-name" value="${esc(S.name)}"></div>
 <div class="f"><span>Ton coach</span>${seg(
       'sco',
@@ -205,15 +248,13 @@ function settings() {
       VX,
     )
       .map(([k, n]) => `<button data-vx="${k}" aria-pressed="${k === vox()}">${n}</button>`)
-      .join('')}</div></div>
+      .join('')}</div></div></div>
 <p class="dim"><small>Tes séances restent sur ce téléphone, personne d'autre ne les voit.<br>Voix de synthèse : Google Gemini. Coachs 3D d'après MakeHuman (CC0).<br>Appels : PeerJS (MIT). QR code : qrcode-generator (MIT). Musiques originales, sons FluidR3 (MIT).</small></p>`;
   $('nm').oninput = (e) => {
     S.name = e.target.value;
     save();
   };
-  $('nm').onblur = () => {
-    $('hi').textContent = nm() ? `On bouge, ${nm()} ?` : 'Tu bouges, je compte.';
-  };
+  $('nm').onblur = titre;
   $('ra').onclick = openA;
   if ($('insta')) $('insta').onclick = aideInst;
   const on = (id, f) =>

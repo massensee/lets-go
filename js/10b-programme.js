@@ -44,26 +44,27 @@ function pgmFait(p) {
   if (n % 3 === 0) return { v: 'pgsem', t: `<b>Semaine ${n / 3} terminée !</b> Plus que ${PGM.length - n / 3}.` };
   return { v: 'pgok', t: `Programme : ${n} séance${n > 1 ? 's' : ''} sur ${PT}.` };
 }
-const pgmPos = (i) => `Semaine ${((i / 3) | 0) + 1}, séance ${(i % 3) + 1} sur 3`;
 function pgmCarte() {
   const c = $('pgm'),
     p = S.prg;
   c.toggleAttribute('data-n', !!p);
   if (!p) {
     c.innerHTML =
-      '<div><b>Ton programme de 4 semaines</b><p>Trois séances par semaine, qui montent doucement. Je te dis quoi faire chaque jour.</p></div><button id="pgb">Voir le programme</button>';
+      '<div><b>Programme de 4 semaines</b><p>12 séances qui montent doucement. Je te dis quoi faire chaque jour.</p></div><button id="pgb">Voir le programme</button>';
   } else if (p.n >= PT) {
     c.innerHTML =
       '<div><b>Programme terminé, bravo !</b><p>Quatre semaines, jusqu\'au bout. On recommence, un peu plus fort ?</p></div><button id="pgb">Recommencer</button>';
   } else {
-    const s = pgmSeance(),
-      j = pgmJour();
-    c.innerHTML = j.auj
-      ? `<div><b>Aujourd'hui : ${esc(s.n)}</b><p>${pgmPos(p.n)}, ${dur(s)} min</p></div><div class="act"><button id="pgo">C'est parti</button><button class="second" id="pgb">Le programme</button></div>`
-      : `<div><b>Aujourd'hui, repos</b><p>Ton corps se renforce aussi en se reposant. Prochaine séance ${j.nom} : ${esc(s.n)}.</p></div><div class="act"><button id="pgz">M'étirer un peu</button><button class="second" id="pgb">Le programme</button></div>`;
+    // ce qu'il y a à faire aujourd'hui est dit dans la carte du jour (aujCarte), une seule fois
+    const r = 3 - (p.n % 3),
+      w = ((p.n / 3) | 0) + 1;
+    c.innerHTML = `<div><b>Ton programme</b><p>Semaine ${w} sur ${PGM.length}. Encore ${r} séance${r > 1 ? 's' : ''} pour la finir.</p></div><button id="pgb">Voir le programme</button>`;
   }
-  if ($('pgo')) $('pgo').onclick = () => detail(pgmSeance());
-  if ($('pgz')) $('pgz').onclick = () => detail(PR.find((x) => x.id === 'souple'));
+  // les 12 séances du programme, semaine par semaine
+  c.insertAdjacentHTML(
+    'beforeend',
+    `<div class="pas12" aria-hidden="true">${[...Array(PT)].map((_, i) => `<i class="${p && i < p.n ? 'fait' : p && i === p.n ? 'la' : ''}"></i>`).join('')}</div>`,
+  );
   $('pgb').onclick = pgmEcran;
 }
 function pgmEcran() {
@@ -75,17 +76,17 @@ function pgmEcran() {
   $('edit').innerHTML =
     `<h2>Le programme de 4 semaines</h2><p class="dim">Trois séances par semaine, avec au moins un jour de repos entre deux. Les quantités montent un peu chaque semaine. Un jour manqué ? Tu reprends où tu en étais.${S.rdv ? ` Tes jours : ${rdvTxt(S.rdv)}.` : ''}</p>
 ${p && !fini ? '' : `<div style="max-width:520px;margin-top:14px"><span class="dim">Ton niveau de départ</span>${seg('plv', LV, S.level)}</div>`}
-${PGM.map(
+<div class="sems">${PGM.map(
   (w, k) =>
-    `<h3 style="margin:22px 0 8px">Semaine ${k + 1}. ${w.t}</h3><div class="sem">${w.l
+    `<div><h3 style="margin:22px 0 8px">Semaine ${k + 1}. ${w.t}</h3><div class="sem">${w.l
       .map((_, m) => {
         const i = k * 3 + m,
           s = pgmSeance(i),
           f = p && i < n;
-        return `<button class="row${f ? ' fait' : ''}" data-s="${i}" aria-current="${!!p && i === n}"><span class="fig">${pic(s.fig)}</span><span><b>${esc(s.n)}</b><span class="dim">${f ? 'Fait' : p && i === n ? (j.auj ? "C'est pour aujourd'hui" : 'Prochaine séance, ' + j.nom) : esc(s.d)}</span></span><i>${f ? '✓' : dur(s) + ' min'}</i></button>`;
+        return `<button class="row${f ? ' fait' : ''}" data-s="${i}" aria-current="${!!p && i === n}"><span class="fig" data-t="${teinte(s)}">${pic(s.fig)}</span><span><b>${esc(s.n)}</b><span class="dim">${f ? 'Fait' : p && i === n ? (j.auj ? "C'est pour aujourd'hui" : 'Prochaine séance, ' + j.nom) : esc(s.d)}</span></span><i>${f ? '✓' : dur(s) + ' min'}</i></button>`;
       })
-      .join('')}</div>`,
-).join('')}
+      .join('')}</div></div>`,
+).join('')}</div>
 <div class="btns"><button class="go" id="pgs">${fini ? 'Recommencer le programme' : p ? 'Faire la prochaine séance' : 'Commencer le programme'}</button><button class="alt" id="pgr">Retour</button>${p && !fini ? '<button class="alt" id="pgx">Arrêter le programme</button>' : ''}</div>`;
   scrollTo(0, $('edit').offsetTop - 70);
   $('edit').querySelectorAll('[data-s]').forEach((b) => (b.onclick = () => detail(pgmSeance(+b.dataset.s)))); // prettier-ignore

@@ -910,7 +910,7 @@ const PR = [
   {
     id: 'douceur',
     n: 'Réveil en douceur',
-    d: 'Pour reprendre, sans matériel',
+    d: 'Pour reprendre tranquillement',
     fig: 'pas',
     v: [
       [
@@ -951,7 +951,7 @@ const PR = [
   {
     id: 'corps',
     n: 'Corps entier',
-    d: 'De la tête aux pieds, sans matériel',
+    d: 'De la tête aux pieds',
     fig: 'squat',
     v: [
       [
@@ -994,7 +994,7 @@ const PR = [
   {
     id: 'jambes',
     n: 'Jambes et fessiers',
-    d: 'Sans matériel, un mur suffit',
+    d: 'Pour des jambes solides',
     fig: 'fente',
     v: [
       [
@@ -1033,7 +1033,7 @@ const PR = [
   {
     id: 'abdos',
     n: 'Abdos',
-    d: "Un tapis et c'est tout",
+    d: 'Pour un ventre tonique',
     fig: 'velo',
     v: [
       [
@@ -1074,7 +1074,7 @@ const PR = [
   {
     id: 'ventre',
     n: 'Dos et gainage',
-    d: 'Pour un dos solide, sur un tapis',
+    d: 'Pour un dos solide',
     fig: 'chien',
     v: [
       [
@@ -1110,7 +1110,7 @@ const PR = [
   {
     id: 'halteres',
     n: 'Haut du corps',
-    d: "Bras, épaules, dos. Haltères ou bouteilles d'eau",
+    d: 'Bras, épaules, haut du dos',
     fig: 'curl',
     v: [
       [
@@ -1154,7 +1154,7 @@ const PR = [
   {
     id: 'souple',
     n: 'Étirements',
-    d: 'Tout le corps en douceur, sur un tapis',
+    d: 'Tout le corps en douceur',
     fig: 'enfant',
     fix: 1,
     v: [30, 40, 60].map((s, i) => [

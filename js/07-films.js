@@ -1,6 +1,6 @@
 /* ---------- films des coachs (calculés d'avance), dessin simple en secours ---------- */
 const who = () => (Object.hasOwn(CO, S.coach) ? S.coach : 'lila'),
-  pic = (id) => `<img src="coach/${who()}/${id}.jpg?v=5" alt="" width="240" height="216" loading="lazy">`;
+  pic = (id) => `<img src="coach/${who()}/${id}.webp?v=6" alt="" width="240" height="216" loading="lazy">`;
 const CL = {};
 function clip(id, w = who()) {
   const k = w + '/' + id;
@@ -100,8 +100,35 @@ let cv = 0,
 vids.forEach((v) => {
   v.muted = true;
 });
+/* la place que prend chaque mouvement dans son film, en pour cent : gauche, haut, droite, bas (mesurée sur les 4 coachs).
+ Elle sert à montrer le coach le plus grand possible sans jamais lui couper une main ou un pied.
+ Nouveau mouvement : l'ajouter ici, sinon il est montré en entier. */
+const BO = {
+  abdo: [16, 58, 84, 98], boxe: [34, 2, 80, 94], cercles: [20, 11, 82, 96], chaise: [13, 0, 73, 99], chat: [22, 56, 88, 98], chien: [6, 62, 93, 99],
+  ciseaux: [13, 57, 88, 96], cuisse: [27, 0, 74, 95], curl: [41, 2, 73, 95], enfant: [23, 68, 85, 99], epaule: [32, 7, 68, 96], etire: [22, 7, 78, 96],
+  fente: [26, 0, 75, 97], genoux: [35, 2, 71, 95], grimpeur: [15, 59, 89, 99], hanche: [23, 28, 78, 98], ischio: [31, 10, 69, 94], jambes: [13, 42, 86, 95],
+  marche: [37, 2, 69, 95], mur: [33, 0, 98, 99], pas: [22, 10, 78, 96], planche: [12, 69, 92, 100], poitrine: [16, 52, 71, 94], pompe: [6, 50, 92, 99],
+  pont: [15, 63, 84, 98], squat: [29, 0, 79, 95], tirage: [34, 18, 75, 95], triceps: [30, 20, 76, 95], velo: [14, 58, 88, 94],
+}; // prettier-ignore
+let cid = '';
+function cadre(id = cid) {
+  cid = id;
+  const W = $('stage').clientWidth,
+    H = $('stage').clientHeight,
+    [g, , d, b] = BO[id] || [0, 0, 100, 100];
+  if (!W || !H) return;
+  // aussi haut que la scène, sauf si le mouvement déborderait en largeur
+  const w = Math.min((W * 94) / (d - g), (H * 98) / (0.9 * b)),
+    s = CU.c.style;
+  s.width = w + 'px';
+  s.height = 0.9 * w + 'px';
+  s.left = W / 2 - (w * (g + d)) / 200 + 'px';
+  s.top = H * 0.985 - (0.9 * w * b) / 100 + 'px';
+}
+new ResizeObserver(() => cadre()).observe($('stage'));
 async function film(id) {
   if ($('play').classList.contains('grp')) return;
+  cadre(id);
   const k = who() + '/' + id;
   if (fid === k) return;
   fid = k;

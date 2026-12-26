@@ -27,7 +27,8 @@ const goMsg = () => ({ t: 'go', n: P.n, x: P.x, q: Q, tp: tmp, d: ds, k: S.deco,
   stMsg = (j) => ({ t: 'st', I, el, run, j }),
   roster = () => ({
     t: 'list',
-    l: [{ id: G.peer.id, n: clean(S.name), a: G.av }, ...[...G.ppl].map(([id, q]) => ({ id, n: q.n, a: q.a }))],
+    // r : au repos (« J'ai mal »). La version 22 ne lit pas ce champ, sans conséquence
+    l: [{ id: G.peer.id, n: clean(S.name), a: G.av, r: !!G.repos }, ...[...G.ppl].map(([id, q]) => ({ id, n: q.n, a: q.a, r: !!q.r }))], // prettier-ignore
   });
 const roomEl = document.createElement('div');
 roomEl.id = 'room';
@@ -37,7 +38,7 @@ const TI = new Map();
 function roomTo(w) {
   $('play').classList.toggle('duo', w === 'play');
   setTimeout(vue);
-  w === 'play' ? $('stage').before(roomEl) : w ? w.append(roomEl) : roomEl.remove();
+  w === 'play' ? $('pan').before(roomEl) : w ? w.append(roomEl) : roomEl.remove();
   roomEl.querySelectorAll('video').forEach((v) => v.play().catch(() => {}));
 }
 function tile(id, n, st) {
@@ -150,6 +151,7 @@ async function media(cam) {
 function leave(m) {
   const g = G;
   G = null;
+  $('play').classList.remove('repos');
   roomTo();
   if (g) {
     try {
@@ -240,9 +242,13 @@ async function enter(cam, co) {
       c.on('data', fromHost);
       c.on('close', () => {
         if (G === g) {
-          const p = !$('play').hidden;
+          const p = !$('play').hidden,
+            r = g.repos;
           leave(p ? 0 : "L'hôte a fermé la salle.");
-          if (p) $('say').textContent = "L'hôte est parti, on finit ensemble !";
+          if (p) $('mal').hidden = false;
+          // au repos à ce moment-là : la séance l'attend au lieu de repartir toute seule
+          if (p && r) pause(false);
+          if (p) $('say').textContent = r ? "L'hôte est parti. Reprends seulement si ça va mieux." : "L'hôte est parti, on finit ensemble !"; // prettier-ignore
         }
       });
     }
@@ -300,10 +306,25 @@ function fromGuest(c, m) {
     return;
   }
   if (m.t === 'cmd' && G.on && Object.hasOwn(CT, m.c)) act1(m.c);
+  if (m.t === 'rep') {
+    seRepose(q, !!m.v);
+    cast(roster());
+    people();
+  }
   if (m.t === 'yo') {
     yo(c.peer, q.n);
     cast({ t: 'yo', id: c.peer }, c.peer);
   }
+}
+// quelqu'un d'autre se met au repos ou revient : on le dit une fois, sans rien changer à la séance
+function seRepose(q, v) {
+  if (!!q.r === v) return;
+  q.r = v;
+  if (!$('play').hidden) $('say').textContent = v ? q.n + ' se repose un moment.' : q.n + ' est de retour !';
+}
+function gensRepos() {
+  TI.get('me')?.classList.toggle('rep', !!G?.repos);
+  G?.ppl.forEach((q, id) => TI.get(id)?.classList.toggle('rep', !!q.r));
 }
 const okQ = (q) =>
   Array.isArray(q) &&
@@ -342,6 +363,7 @@ function fromHost(m) {
       g.ppl.get(z.id).n = n;
       g.ppl.get(z.id).a = Object.hasOwn(AV, z.a) ? z.a : 'lila';
       tile(z.id, n);
+      seRepose(g.ppl.get(z.id), !!z.r);
     });
     [...g.ppl.keys()].forEach((id) => {
       if (!l.some((z) => z.id === id)) gone(id);
@@ -443,8 +465,8 @@ function salleMsg(t) {
 function salle(m = '', co = '') {
   go('salle');
   $('salle').innerHTML =
-    `<h2>${co ? "On t'attend dans la salle" : "S'entraîner ensemble"}</h2><div class="lob"><p>${co ? 'Vous ferez la même séance en même temps, et vous pourrez vous voir et vous parler.' : 'Ouvre une salle, envoie le lien, et faites la même séance en même temps. Vous vous voyez, vous vous parlez, le coach compte pour tout le monde. Quatre personnes au maximum.'}</p>
-${net() ? `<div class="f" style="margin:0"><label for="sn">Ton prénom</label><input type="text" id="sn" maxlength="20" autocomplete="given-name" value="${esc(S.name)}"></div><div class="btns" style="margin:0"><button class="go" id="s1">${co ? 'Rejoindre avec ma caméra' : 'Ouvrir la salle'}</button><button class="alt" id="s2">Sans caméra</button></div><p class="dim"><small>Seules les personnes qui ont le lien peuvent entrer. Rien n'est enregistré. Avec des écouteurs, il n'y a pas d'écho.</small></p>` : "<p><b>La caméra ne marche pas dans cet aperçu.</b> La salle fonctionnera quand l'application sera en ligne à sa propre adresse.</p>"}<p id="sm" role="status" style="font-weight:600"></p></div>`;
+    `<h2>${co ? "On t'attend dans la salle" : "S'entraîner ensemble"}</h2><div class="deux"><div class="lob"><p>${co ? 'Vous ferez la même séance en même temps, et vous pourrez vous voir et vous parler.' : 'Ouvre une salle, envoie le lien, et faites la même séance en même temps. Vous vous voyez, vous vous parlez, le coach compte pour tout le monde. Quatre personnes au maximum.'}</p>
+${net() ? `<div class="f" style="margin:0"><label for="sn">Ton prénom</label><input type="text" id="sn" maxlength="20" autocomplete="given-name" value="${esc(S.name)}"></div><div class="btns" style="margin:0"><button class="go" id="s1">${co ? 'Rejoindre avec ma caméra' : 'Ouvrir la salle'}</button><button class="alt" id="s2">Sans caméra</button></div><p class="dim"><small>Seules les personnes qui ont le lien peuvent entrer. Rien n'est enregistré. Avec des écouteurs, il n'y a pas d'écho.</small></p>` : "<p><b>La caméra ne marche pas dans cet aperçu.</b> La salle fonctionnera quand l'application sera en ligne à sa propre adresse.</p>"}<p id="sm" role="status" style="font-weight:600"></p></div>${cote()}</div>`;
   $('sm').textContent = m;
   if (co) invite($('salle'), '#r-' + co);
   scrollTo(0, $('salle').offsetTop - 70);
@@ -495,6 +517,7 @@ function avatars() {
 function people() {
   avatars();
   vue();
+  gensRepos();
   if (!$('pp') || !G) return;
   const n = [...G.ppl.values()].map((q) => q.n);
   $('pp').textContent = n.length ? `Avec toi : ${n.join(', ')}.` : "Personne pour l'instant. Envoie le lien.";
@@ -506,7 +529,7 @@ function lobby() {
   const h = G.host,
     al = [...PR, ...S.mine];
   $('salle').innerHTML =
-    `<h2>Votre salle</h2><div class="lob"><div id="here"></div><p id="pp" role="status"></p><div class="f" style="margin:0"><span>Ton avatar</span><div id="avs"></div></div>${h ? `<div class="btns" style="margin:0"><a class="alt wa" style="padding:0 20px;color:inherit" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('On fait notre séance ensemble ? Rejoins-moi : ' + url())}">Inviter sur WhatsApp</a><button class="alt" id="cp">Copier le lien</button></div><div class="qr"><div id="qr"></div><p>Ou scanne ce code avec l'appareil photo du téléphone à inviter.</p></div><div class="f" style="margin:0"><span>Le niveau</span>${seg('rlv', LV, S.level)}</div><div class="f" style="margin:0"><label for="sp">La séance</label><select id="sp">${al.map((p, i) => `<option value="${i}">${esc(p.n)}, ${dur(p)} min</option>`).join('')}</select></div><button class="alt" id="sa">Décor et musique</button><button class="go" id="sg">Commencer pour tout le monde</button>` : '<p>La séance démarrera toute seule quand la personne qui a ouvert la salle appuiera sur Commencer.</p>'}<button class="alt" id="sl">Quitter la salle</button></div>`;
+    `<h2>Votre salle</h2><div class="deux"><div class="lob"><div id="here"></div><p id="pp" role="status"></p><div class="f" style="margin:0"><span>Ton avatar</span><div id="avs"></div></div></div><div class="lob">${h ? `<div class="btns" style="margin:0"><a class="alt wa" style="padding:0 20px;color:inherit" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('On fait notre séance ensemble ? Rejoins-moi : ' + url())}">Inviter sur WhatsApp</a><button class="alt" id="cp">Copier le lien</button></div><div class="qr"><div id="qr"></div><p>Ou scanne ce code avec l'appareil photo du téléphone à inviter.</p></div><div class="f" style="margin:0"><span>Le niveau</span>${seg('rlv', LV, S.level)}</div><div class="f" style="margin:0"><label for="sp">La séance</label><select id="sp">${al.map((p, i) => `<option value="${i}">${esc(p.n)}, ${dur(p)} min</option>`).join('')}</select></div><button class="alt" id="sa">Décor et musique</button><button class="go" id="sg">Commencer pour tout le monde</button>` : '<p>La séance démarrera toute seule quand la personne qui a ouvert la salle appuiera sur Commencer.</p>'}<button class="alt" id="sl">Quitter la salle</button></div></div>`;
   roomTo($('here'));
   people();
   if (!h) invite($('salle'), '#r-' + G.code);

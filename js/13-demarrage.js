@@ -76,7 +76,7 @@ if (base() && 'serviceWorker' in navigator)
           `voix/${v}.json?v=9`,
           `coach/equipe_${w}.webp?v=${HV}`,
           `coach/equipe_${w}.mp4?v=${HV}`,
-          ...KS.flatMap((k) => [`coach/${w}/${k}.jpg?v=5`, `coach/${w}/${k}.mp4?v=5`]),
+          ...KS.flatMap((k) => [`coach/${w}/${k}.webp?v=6`, `coach/${w}/${k}.mp4?v=5`]),
           ...Object.keys(MU).map(musU),
           ...DK.map((k) => `deco/${k}.jpg`),
           'lib/peerjs.min.js',

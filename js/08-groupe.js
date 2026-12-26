@@ -88,7 +88,7 @@ function vue() {
     if (!p.hidden && Q[I]) film(Q[I].id);
   }
 }
-const gens = () => [{ a: G.av, n: 'Toi' }, ...G.ppl.values()].filter((q) => q.a).slice(0, GR.max);
+const gens = () => [{ a: G.av, n: 'Toi', r: G.repos }, ...G.ppl.values()].filter((q) => q.a).slice(0, GR.max);
 function cale(v, e, ph, T) {
   const D = v.duration;
   if (!D || v.seeking) return;
@@ -107,7 +107,8 @@ function cercle(id, ph, T) {
     now = performance.now(),
     w = el.clientWidth,
     h = el.clientHeight;
-  if (!w || !h) return;
+  // la salle vient de se fermer : la vue change juste après
+  if (!w || !h || !G) return;
   // téléphone à la peine : moins d'avatars, puis les grandes caméras
   const dt = now - (GR.t || now);
   GR.t = now;
@@ -164,7 +165,7 @@ function cercle(id, ph, T) {
       clip(`${id}_${ang}`, 'groupe/' + q.a).then((o) => {
         if (z.k === k && o) {
           z.v.src = o;
-          z.v.play().catch(() => {});
+          if (run && !q.r) z.v.play().catch(() => {});
         }
       });
     }
@@ -174,12 +175,15 @@ function cercle(id, ph, T) {
       cx = X(dev, mir),
       pied = bas - (dev ? 26 : 207) * u,
       top = pied - ih * 0.92;
-    if (z.b.textContent !== q.n) z.b.textContent = q.n;
+    const nom = q.n + (q.r ? ', repos' : '');
+    if (z.b.textContent !== nom) z.b.textContent = nom;
     z.b.style.left = cx + 'px';
     z.b.style.top = (dev ? pied + 2 * u : top + ih * (co ? 0.4 : 0) - 20) + 'px';
     g.bindTexture(g.TEXTURE_2D, z.tx);
     if (v.readyState > 1 && v.src) {
-      cale(v, e, ph, T);
+      // au repos : l'avatar ne bouge plus et devient pâle
+      if (!q.r) cale(v, e, ph, T);
+      else if (!v.paused) v.pause();
       if (v.currentTime !== z.lt) {
         z.lt = v.currentTime;
         try {
@@ -190,12 +194,23 @@ function cercle(id, ph, T) {
     }
     if (z.plein) {
       g.viewport(Math.round((cx - iw / 2) * r), Math.round((h - top - ih) * r), Math.round(iw * r), Math.round(ih * r));
+      g.blendColor(0, 0, 0, 0.45);
+      g.blendFunc(q.r ? g.CONSTANT_ALPHA : g.ONE, g.ONE_MINUS_SRC_ALPHA);
       g.uniform1f(GR.F, mir);
       g.drawArrays(g.TRIANGLES, 0, 3);
     }
   }
 }
+// en pause, l'image reste juste si on tourne l'appareil ou si on change de vue, sans que personne ne bouge
+let dph = [0, 1];
+function fige() {
+  if (!Q[I]) return;
+  if ($('play').classList.contains('grp')) return cercle(Q[I].id, ...dph);
+  vids.forEach((v) => v.paused || v.pause());
+  if (ready) CU.draw(vids[cv]);
+}
 function draw(id, ph, T) {
+  dph = [ph, T];
   if ($('play').classList.contains('grp')) return cercle(id, ph, T);
   const e = EX[id];
   if (ready) CU.draw(vids[cv]);

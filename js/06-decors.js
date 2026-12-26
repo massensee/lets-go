@@ -139,6 +139,7 @@ $('amb').onclick = (e) => {
     if (G?.host) cast({ t: 'amb', d: ds, k: S.deco, m: S.mus });
   } else {
     S.vox = b.dataset.x;
+    muet();
     sample();
   }
   save();
@@ -157,6 +158,7 @@ const num = (n) => (n === Math.floor(n) ? ['n' + n] : ['n' + Math.floor(n)]),
     return BK[vox()]?.i?.[a] ? [a] : ['n' + q.n, u ? 'sec' : 'fois'];
   };
 function beep(f = 660, d = 0.09, g = 0.16) {
+  if (G?.repos) return;
   try {
     const o = AC.createOscillator(),
       q = AC.createGain(),

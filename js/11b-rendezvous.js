@@ -80,9 +80,9 @@ function rdvEcran(r, recu) {
   go('edit');
   $('edit').innerHTML =
     `<h2>${recu ? 'On te propose un rendez-vous' : 'Votre rendez-vous'}</h2><p class="dim">${recu ? 'Garde-le tel quel, ou change ce qui ne te va pas.' : 'Choisis deux ou trois jours faciles à tenir, puis envoie-les aux autres.'}</p>
-<div class="f" style="margin-top:16px"><span id="rjl">Les jours</span><div class="jours" id="rj" role="group" aria-labelledby="rjl">${JR.map((n, i) => `<button data-j="${i + 1}" aria-label="${n}" aria-pressed="${x.j.includes(i + 1)}">${n.slice(0, 3)}</button>`).join('')}</div></div>
+<div class="deux"><div><div class="f" style="margin-top:16px"><span id="rjl">Les jours</span><div class="jours" id="rj" role="group" aria-labelledby="rjl">${JR.map((n, i) => `<button data-j="${i + 1}" aria-label="${n}" aria-pressed="${x.j.includes(i + 1)}">${n.slice(0, 3)}</button>`).join('')}</div></div>
 <div class="f"><label for="rh">L'heure</label><input type="time" id="rh" value="${x.h}"></div><p id="rerr" role="alert" style="font-weight:600"></p>
-<div class="btns"><button class="go" id="rok">Enregistrer</button><button class="alt" id="rback">Retour</button>${S.rdv && !recu ? '<button class="alt" id="rdel">Supprimer</button>' : ''}</div><div id="rsuite"></div>`;
+<div class="btns"><button class="go" id="rok">Enregistrer</button><button class="alt" id="rback">Retour</button>${S.rdv && !recu ? '<button class="alt" id="rdel">Supprimer</button>' : ''}</div></div><div><div id="rsuite"></div>${cote()}</div></div>`;
   scrollTo(0, $('edit').offsetTop - 70);
   $('rj').onclick = (e) => {
     const j = +e.target.dataset.j;

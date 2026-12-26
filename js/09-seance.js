@@ -46,7 +46,9 @@ function start(p, rx) {
   tot = 0;
   I = -1;
   run = true;
+  $('play').classList.remove('pau', 'repos');
   $('pause').textContent = 'Pause';
+  $('pause').dataset.e = 1;
   awake();
   suite(Q);
   GR.sl?.forEach((q) => q.v.play().catch(() => {}));
@@ -62,6 +64,16 @@ function start(p, rx) {
     }
   }
 }
+// le grand chiffre, et le trait du mouvement en cours (k traits, p pour cent faits)
+const chiffre = (v) => {
+    $('n').textContent = v;
+    $('n').dataset.l = String(v).length;
+  },
+  trait = (p, k) => {
+    const s = $('pts').style;
+    s.setProperty('--p', p + '%');
+    if (k !== undefined) k > 1 && k <= 20 ? s.setProperty('--k', k) : s.removeProperty('--k');
+  };
 const PH = { ech: 'Échauffement', calme: 'Retour au calme' };
 const unit = (q) =>
   EX[q.id].tenu === 2
@@ -70,10 +82,13 @@ const unit = (q) =>
       ? `${q.n} secondes`
       : `${q.n} fois`;
 // la consigne normale, ou la version plus facile si la personne l'a choisie (retenu pour ce mouvement)
+// sans voix, la consigne reste écrite pendant l'effort (classe muet, dans seance.css)
+const muet = () => $('play').classList.toggle('muet', vox() === 'off');
 function consigne(id) {
+  muet();
   const e = EX[id],
     f = e.f && S.fac[id];
-  $('pc').textContent = f ? e.f : e.c;
+  $('pc').textContent = $('say').dataset.pc = f ? e.f : e.c;
   $('fac').hidden = !e.f;
   $('fac').textContent = f ? 'Normal' : 'Plus facile';
   $('fac').setAttribute('aria-pressed', !!f);
@@ -156,15 +171,20 @@ function next(d = 1) {
     w = q.k === 'rest' ? Q[I + 1] : q;
   $('pn').textContent = e.n;
   consigne(q.id);
-  $('mal').hidden = !!G;
+  $('mal').hidden = !!G?.repos;
   $('play').classList.toggle('rest', q.k === 'rest');
-  $('nx').textContent = q.k === 'rest' ? (q.first ? 'Premier mouvement' : 'Mouvement suivant') : PH[q.ph] || 'À toi !';
   [...$('bar').children].forEach((b, i) => b.style.setProperty('--p', i < Math.floor(I / 2) ? '100%' : '0%'));
-  const kg = w.kg ? `, ${String(w.kg).replace('.', ',')} kilos` : '';
+  const kg = w.kg ? `, ${String(w.kg).replace('.', ',')} kilos` : '',
+    kgc = w.kg ? ` à ${String(w.kg).replace('.', ',')} kg` : '';
+  // ce qui se passe, au-dessus du nom ; sous le nom ou le chiffre, ce qu'on compte
+  $('nx').textContent =
+    q.k === 'rest'
+      ? `${q.first ? 'Prépare-toi' : 'Repos. Ensuite'}, ${unit(w)}${kgc}`.replace(/(\d) /g, '$1\u00a0') + '\u00a0:'
+      : (PH[q.ph] || (P.x > 1 ? `Tour ${q.x + 1} sur ${P.x}` : 'À toi !')) + (w.kg ? `, ${kgc.slice(3)}` : '');
+  $('of').textContent = q.k === 'rest' || e.time ? 'secondes' : `sur ${q.n}`;
+  trait(q.k === 'rest' ? 100 : 0, q.k === 'rest' || e.time ? 1 : q.n);
   if (q.k === 'rest') {
-    $('of').textContent =
-      (q.first ? 'Prépare-toi : ' : 'Repos, puis ') + unit(w) + (w.kg ? ` à ${String(w.kg).replace('.', ',')} kg` : '');
-    $('n').textContent = Math.ceil(q.s);
+    chiffre(Math.ceil(q.s));
     if (q.swap) {
       const t = 'On change, avec un mouvement plus doux.';
       show(t, `${t} ${e.n}, ${unit(w)}. ${e.c}`, ['swap', 'x_' + q.id, ...amtI(w), ...dit(q.id)], 'c');
@@ -207,11 +227,7 @@ function next(d = 1) {
     }
   } else {
     beep(e.z ? 520 : 880, 0.25, e.z ? 0.06 : 0.22);
-    $('n').textContent = e.time ? q.n : 0;
-    $('of').textContent =
-      (e.time ? 'secondes' : `sur ${q.n}`) +
-      (q.kg ? ` · ${String(q.kg).replace('.', ',')} kg` : '') +
-      (P.x > 1 && !q.ph ? ` · tour ${q.x + 1} sur ${P.x}` : '');
+    chiffre(e.time ? q.n : 0);
     // étirement : la position est déjà prise, on laisse respirer
     const [g, gi] = e.z ? [e.tenu ? 'Tiens la position et respire.' : 'Bouge lentement et respire.'] : pk('go');
     show(g, g, gi ? [gi] : []);
@@ -224,17 +240,18 @@ function tick(now) {
   raf = requestAnimationFrame(tick);
   let dt = (now - last) / 1000;
   last = now;
-  if (!run) return;
+  if (!run) return fige();
   dt = Math.min(dt, 0.5);
   el += dt;
-  tot += dt;
+  if (!G?.repos) tot += dt;
   const q = Q[I],
     e = EX[q.id];
   let ph;
   if (q.k === 'rest') {
     const l = q.s - el,
       c = Math.max(0, Math.ceil(l));
-    if ($('n').textContent != c) $('n').textContent = c;
+    if ($('n').textContent != c) chiffre(c);
+    trait(cl((l / q.s) * 100, 0, 100));
     // « prends ta position » se dit juste avant le décompte, jamais une fois l'étirement commencé
     if (EX[q.id].z && !said.z && l <= 6.2) {
       said.z = 1;
@@ -250,7 +267,7 @@ function tick(now) {
     if (l <= 0) next();
     return;
   }
-  act += dt;
+  if (!G?.repos) act += dt;
   const T = e.tenu ? q.n / e.tenu : e.t * (e.time ? 1 : tmp);
   ph = Math.max(0, el / T);
   draw(q.id, ph, T);
@@ -259,8 +276,9 @@ function tick(now) {
     const l = q.n - el,
       c = Math.max(0, Math.ceil(l));
     b.style.setProperty('--p', cl((el / q.n) * 100, 0, 100) + '%');
+    trait(cl((el / q.n) * 100, 0, 100));
     if ($('n').textContent != c) {
-      $('n').textContent = c;
+      chiffre(c);
       if (e.z && c > 3) {
         if (e.tenu === 2 && c === Math.round(q.n / 2)) show('On change de côté, doucement.', undefined, ['cote']);
         else if (c === Math.round(q.n * 0.75) || c === Math.round(q.n * 0.3)) {
@@ -283,8 +301,10 @@ function tick(now) {
   b.style.setProperty('--p', cl((ph / q.n) * 100, 0, 100) + '%');
   if (k > cnt) {
     cnt = k;
-    reps++;
-    $('n').textContent = k;
+    if (!G?.repos) reps++;
+    chiffre(k);
+    trait((k / q.n) * 100);
+    tape($('n'));
     beep(k === q.n ? 880 : 600, 0.06, 0.1);
     const left = q.n - k,
       h = Math.floor(q.n / 2),
@@ -303,7 +323,9 @@ function tick(now) {
 }
 function pause(v = !run) {
   run = v;
+  $('play').classList.toggle('pau', !run);
   $('pause').textContent = run ? 'Pause' : 'Reprendre';
+  $('pause').dataset.e = +run;
   ambiance();
   if (!run) {
     hush();
@@ -317,6 +339,7 @@ function pause(v = !run) {
   }
 }
 function stop(garde) {
+  repos(false);
   run = false;
   music('');
   $('amb').hidden = true;
@@ -388,6 +411,12 @@ function partiel() {
 }
 function finish() {
   if (G) G.on = 0;
+  // encore au repos à la fin : seul l'effort fait avant est gardé, comme une séance arrêtée
+  if (G?.repos) {
+    partiel();
+    stop(1);
+    return lobby();
+  }
   const p = P,
     t = Math.max(1, Math.round(tot / 60));
   stop(1);
@@ -407,9 +436,10 @@ function finish() {
   talk(m + (w >= g ? ' Objectif de la semaine atteint !' : ''), [mi, ...(pg ? [pg.v] : w >= g ? ['goal'] : [])]);
   const msg = `J'ai fini ma séance « ${p.n} » avec l'appli Let's go : ${t} min, ${reps} répétitions. À ton tour !${base() ? ' ' + base() : ''}`;
   $('end').innerHTML =
-    `<div><div class="fig"></div><h1>Bravo${nm() ? ' ' + esc(nm()) : ''} !</h1><p>${esc(m)}</p><p><b>${t} min</b>, <b>${reps} répétitions</b>, ${w >= g ? `objectif de la semaine atteint (${w} sur ${g})` : `${w} séance${w > 1 ? 's' : ''} sur ${g} cette semaine`}</p>${pg ? `<p id="pgf">${pg.t}</p>` : ''}${p.id && !p.fix && !G ? '<div id="avis"><b>C\'était comment ?</b><div><button data-k="1" aria-pressed="false">Trop facile</button><button data-k="0" aria-pressed="false">Bien</button><button data-k="-1" aria-pressed="false">Trop dur</button></div><p id="avr" role="status"></p></div>' : ''}<div class="btns"><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Défier quelqu'un sur WhatsApp</a><button id="ok">Terminer</button></div></div>`;
+    `<div><div class="fig"></div><div class="bilan"><h1>Bravo${nm() ? ' ' + esc(nm()) : ''} !</h1><p>${esc(m)}</p><div class="nums"><div><b>${t}</b>minute${t > 1 ? 's' : ''}</div><div><b>${reps}</b>répétition${reps > 1 ? 's' : ''}</div><div><b>${w}</b>${w >= g ? 'objectif atteint' : `sur ${g} cette semaine`}</div></div>${pg ? `<p id="pgf">${pg.t}</p>` : ''}</div><div class="suite">${p.id && !p.fix && !G ? '<div id="avis"><b>C\'était comment ?</b><div><button data-k="1" aria-pressed="false">Trop facile</button><button data-k="0" aria-pressed="false">Bien</button><button data-k="-1" aria-pressed="false">Trop dur</button></div><p id="avr" role="status"></p></div>' : ''}<div class="btns"><button id="ok">Terminer</button><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Défier quelqu'un sur WhatsApp</a></div></div></div>`;
   $('end').hidden = false;
   fete();
+  compte($('end').querySelectorAll('.nums b'));
   if ($('avis')) avis(p);
   $('ok').onclick = () => {
     $('end').hidden = true;
@@ -442,6 +472,7 @@ const act1 = (c) => {
 };
 for (const c in CT) $(c).onclick = () => (G && !G.host && G.hc?.open ? G.hc.send({ t: 'cmd', c }) : act1(c));
 $('pv').onclick = openA;
+const CROIX = $('quit').innerHTML;
 $('quit').onclick = () => {
   if ($('quit').dataset.c) {
     partiel();
@@ -455,13 +486,16 @@ $('quit').onclick = () => {
       home();
     }
     $('quit').dataset.c = '';
-    $('quit').textContent = 'Quitter';
+    $('quit').innerHTML = CROIX;
+    $('quit').setAttribute('aria-label', 'Quitter');
   } else {
     $('quit').dataset.c = 1;
     $('quit').textContent = 'Vraiment ?';
+    $('quit').setAttribute('aria-label', 'Vraiment quitter ?');
     setTimeout(() => {
       $('quit').dataset.c = '';
-      $('quit').textContent = 'Quitter';
+      $('quit').innerHTML = CROIX;
+      $('quit').setAttribute('aria-label', 'Quitter');
     }, 3000);
   }
 };
@@ -474,7 +508,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 addEventListener('keydown', (e) => {
-  if ($('play').hidden || e.target.tagName === 'BUTTON') return;
+  if ($('play').hidden || G?.repos || e.target.tagName === 'BUTTON') return;
   if (e.code === 'Space') {
     e.preventDefault();
     $('pause').click();

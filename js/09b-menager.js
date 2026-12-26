@@ -95,6 +95,7 @@ function malFin() {
   $('malx').hidden = true;
   partiel();
   stop();
+  if (G) leave();
   home();
 }
 function malFeuille(t, p, b) {
@@ -109,7 +110,7 @@ function malFeuille(t, p, b) {
 }
 const malRet = () => {
     $('malx').hidden = true;
-    if (!run) pause(true);
+    if (!run && !G) pause(true);
   },
   malPasse = () => {
     $('malx').hidden = true;
@@ -118,8 +119,36 @@ const malRet = () => {
     I = Math.floor(I / 2) * 2 + 1;
     next();
   };
+/* à plusieurs : seule cette personne se repose. Le temps continue chez elle comme chez les autres, donc personne
+ n'est décalé, et l'hôte au repos continue de donner le tempo. Rien n'est compté pendant ce repos. */
+function repos(v) {
+  if (!G || !!G.repos === v) return;
+  G.repos = v;
+  $('play').classList.toggle('repos', v);
+  $('malx').hidden = true;
+  $('mal').hidden = v;
+  if (v) $('repx').hidden = G.host;
+  if (G.host) cast(roster());
+  else if (G.hc?.open) G.hc.send({ t: 'rep', v });
+  gensRepos();
+}
+function malSalle() {
+  repos(true);
+  malFeuille(
+    'Arrête-toi un moment',
+    `Tu es au repos, les autres continuent. Ne force pas : si la douleur reste, arrête-toi pour aujourd'hui et demande à un médecin.${G.host ? " Garde l'appli ouverte : ton appareil donne le rythme au groupe." : ''}`,
+    [
+      ['Rester au repos', () => ($('malx').hidden = true), 'go'],
+      ...(G.host ? [] : [['Arrêter ma séance', malFin]]),
+      ['Fausse alerte, je reprends', () => repos(false)],
+    ],
+  );
+}
+$('repr').onclick = () => repos(false);
+$('repx').onclick = () => malFin();
 function malOuvre() {
-  if (G || $('play').hidden) return;
+  if ($('play').hidden) return;
+  if (G) return malSalle();
   if (run) pause(false);
   if (malN > 0)
     return malFeuille(
