@@ -160,6 +160,24 @@ addEventListener('keydown', (e) => {
 $('aide').onclick = (e) => {
   if (e.target === $('aide')) $('aide').hidden = true;
 };
+/* mentions légales : le texte est dans index.html */
+function fermeML() {
+  if ($('ml').hidden) return;
+  $('ml').hidden = true;
+  $('mlb').focus({ preventScroll: true });
+}
+$('mlb').onclick = () => {
+  $('ml').hidden = false;
+  $('ml').firstElementChild.scrollTop = 0;
+  $('mlf').focus({ preventScroll: true });
+};
+$('mlf').onclick = fermeML;
+$('ml').onclick = (e) => {
+  if (e.target === $('ml')) fermeML();
+};
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') fermeML();
+});
 /* installation : bandeau tant que l'appli n'est pas installée. Il est sur l'accueil, et se déplace en bas de l'écran
  ouvert par un lien (salle, rendez-vous, séance envoyée) : beaucoup de gens découvrent l'appli par là */
 const INS = $('instal');
@@ -249,7 +267,7 @@ function settings() {
     )
       .map(([k, n]) => `<button data-vx="${k}" aria-pressed="${k === vox()}">${n}</button>`)
       .join('')}</div></div></div>
-<p class="dim"><small>Tes séances restent sur ce téléphone, personne d'autre ne les voit.<br>Voix de synthèse : Google Gemini. Coachs 3D d'après MakeHuman (CC0).<br>Appels : PeerJS (MIT). QR code : qrcode-generator (MIT). Musiques originales, sons FluidR3 (MIT).</small></p>`;
+<p class="dim"><small>Ton historique reste sur cet appareil. Dans une salle, les autres voient ton prénom et la séance en cours.</small></p>`;
   $('nm').oninput = (e) => {
     S.name = e.target.value;
     save();
